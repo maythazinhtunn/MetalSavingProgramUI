@@ -1,26 +1,37 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { BrowserRouter as Router } from "react-router-dom";
+import { Box, Toolbar } from "@mui/material";
+import Sidebar from "./components/Sidebar";
+import Navbar from "./components/Navbar";
+import AppRoutes from "./routes";
 
-function App() {
+const navbarHeight = 70; // Adjust based on Navbar height
+
+const App = () => {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <Box sx={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+        {/* Full-Width Navbar at the Top */}
+        <Navbar />
+
+        <Box sx={{ display: "flex", flexGrow: 1, marginTop: `${navbarHeight}px` }}>
+          {/* Sidebar Below Navbar, Fixed to the Left */}
+          <Sidebar />
+
+          {/* Main Content Area */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              padding: "20px",
+              overflow: "auto",
+            }}
+          >
+            <AppRoutes />
+          </Box>
+        </Box>
+      </Box>
+    </Router>
   );
-}
+};
 
 export default App;
