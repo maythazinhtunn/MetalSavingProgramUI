@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import {
   Table,
   TableBody,
@@ -11,28 +12,27 @@ import {
   TextField,
   Box,
   Button,
+  MenuItem,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-// Define types for metal data, including the lastUpdated timestamp
 interface MetalData {
   id: number;
   metal: string;
+  key: string;
   USD: string;
   SGD: string;
   MYR: string;
-  lastUpdated: string;  // Added lastUpdated field
+  lastUpdated: string;
 }
 
 const MetalTable = () => {
-  // Sample metal data with lastUpdated field
   const [metals, setMetals] = useState<MetalData[]>([
-    { id: 1, metal: "Gold", USD: "1800", SGD: "2400", MYR: "7500", lastUpdated: "2025-03-07 10:00:00" },
-    { id: 2, metal: "Silver", USD: "25", SGD: "33", MYR: "110", lastUpdated: "2025-03-07 10:00:00" },
-    { id: 3, metal: "Platinum", USD: "1000", SGD: "1300", MYR: "4300", lastUpdated: "2025-03-07 10:00:00" },
+    { id: 1, metal: "Gold", key: "XAU", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
+    { id: 2, metal: "Silver", key: "XAG", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
+    { id: 3, metal: "Platinum", key: "XPT", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
   ]);
 
-  // Manage state for the form input values
   const [formData, setFormData] = useState({
     metalId: 0,
     USD: "",
@@ -40,67 +40,122 @@ const MetalTable = () => {
     MYR: "",
   });
 
-  // Handle form input change
+  useEffect(() => {
+    fetchMetalPrices();
+  }, []);
+
+  const fetchMetalPrices = async () => {
+    try {
+      const response = await axios.get("https://uat-api.goldpluscapital.com/api/askprice");
+      const data = response.data;
+      const currentTimestamp = new Date().toLocaleString();
+
+      setMetals((prevMetals) =>
+        prevMetals.map((metal) => {
+          const metalData = data[metal.key]; // Fetch metal prices from API response
+          return metalData
+            ? {
+                ...metal,
+                USD: metalData.usd || "-",
+                SGD: metalData.sgd || "-",
+                MYR: "-",
+                lastUpdated: currentTimestamp,
+              }
+            : {
+                ...metal,
+                USD: "-",
+                SGD: "-",
+                MYR: "-",
+                lastUpdated: currentTimestamp,
+              };
+        })
+      );
+    } catch (error) {
+      console.error("Error fetching metal prices:", error);
+    }
+  };
+
+  const handleMetalChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+    const metalId = event.target.value as number;
+    setFormData((prev) => ({
+      ...prev,
+      metalId,
+    }));
+
+    const selectedMetal = metals.find((metal) => metal.id === metalId);
+    if (selectedMetal) {
+      setFormData({
+        metalId: selectedMetal.id,
+        USD: selectedMetal.USD,
+        SGD: selectedMetal.SGD,
+        MYR: selectedMetal.MYR,
+      });
+    }
+  };
+
   const handleFormInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     field: keyof typeof formData
   ) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [field]: e.target.value,
-    });
+    }));
   };
 
-  // Handle form submit and update the prices for the specific metal
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const { metalId, USD, SGD, MYR } = formData;
-    if (metalId === 0) return; // No metal selected
+    if (metalId === 0) return;
 
-    // Get the current date and time for lastUpdated
-    const currentTimestamp = new Date().toLocaleString();
+    const selectedMetal = metals.find((metal) => metal.id === metalId);
+    if (!selectedMetal) return;
 
-    setMetals((prevMetals) =>
-      prevMetals.map((metal) =>
-        metal.id === metalId
-          ? { ...metal, USD, SGD, MYR, lastUpdated: currentTimestamp }  // Update the lastUpdated timestamp
-          : metal
-      )
-    );
+    const requestBody = {
+      unit: selectedMetal.key,
+      usd: parseFloat(USD) || 0,
+      sgd: parseFloat(SGD) || 0,
+      admin_id: "IND_00000000001",
+    };
 
-    // Clear the form
-    setFormData({
-      metalId: 0,
-      USD: "",
-      SGD: "",
-      MYR: "",
-    });
+    try {
+      await axios.post(`https://uat-api.goldpluscapital.com/api/askprice/${selectedMetal.key.toLowerCase()}`, requestBody);
+      console.log("Price updated successfully.");
+
+      const currentTimestamp = new Date().toLocaleString();
+
+      setMetals((prevMetals) =>
+        prevMetals.map((metal) =>
+          metal.id === metalId
+            ? { ...metal, USD, SGD, MYR, lastUpdated: currentTimestamp }
+            : metal
+        )
+      );
+
+      setFormData({ metalId: 0, USD: "", SGD: "", MYR: "" });
+    } catch (error) {
+      console.error("Error updating price:", error);
+    }
   };
 
-  // Handle delete action
   const handleDelete = (metalId: number) => {
-    setMetals((prevMetals) =>
-      prevMetals.filter((metal) => metal.id !== metalId)
-    );
+    setMetals((prevMetals) => prevMetals.filter((metal) => metal.id !== metalId));
   };
 
   return (
-    <Box>
-      {/* Form to update prices */}
-      <Box sx={{ padding: 2 }}>
+    <Box sx={{ padding: 2 }}>
+      <Box sx={{ display: "flex", gap: 2, marginBottom: 2 }}>
         <TextField
           select
           label="Select Metal"
           value={formData.metalId}
-          onChange={(e) =>
-            setFormData({ ...formData, metalId: parseInt(e.target.value) })
-          }
-          SelectProps={{ native: true }}
+          onChange={handleMetalChange}
+          fullWidth
         >
-          <option value={0}>Select Metal</option>
+          <MenuItem value={0}>Select Metal</MenuItem>
           {metals.map((metal) => (
-            <option key={metal.id} value={metal.id}>
+            <MenuItem key={metal.id} value={metal.id}>
               {metal.metal}
-            </option>
+            </MenuItem>
           ))}
         </TextField>
         <TextField
@@ -108,32 +163,27 @@ const MetalTable = () => {
           type="number"
           value={formData.USD}
           onChange={(e) => handleFormInputChange(e, "USD")}
-          sx={{ marginLeft: 2 }}
+          fullWidth
         />
         <TextField
           label="SGD Price"
           type="number"
           value={formData.SGD}
           onChange={(e) => handleFormInputChange(e, "SGD")}
-          sx={{ marginLeft: 2 }}
+          fullWidth
         />
         <TextField
           label="MYR Price"
           type="number"
           value={formData.MYR}
           onChange={(e) => handleFormInputChange(e, "MYR")}
-          sx={{ marginLeft: 2 }}
+          fullWidth
         />
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          sx={{ marginLeft: 2 }}
-        >
+        <Button variant="contained" onClick={handleSubmit}>
           Update Price
         </Button>
       </Box>
 
-      {/* Table displaying metal prices */}
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
@@ -153,12 +203,9 @@ const MetalTable = () => {
                 <TableCell>{metal.USD}</TableCell>
                 <TableCell>{metal.SGD}</TableCell>
                 <TableCell>{metal.MYR}</TableCell>
-                <TableCell>{metal.lastUpdated}</TableCell> {/* Display the lastUpdated timestamp */}
+                <TableCell>{metal.lastUpdated}</TableCell>
                 <TableCell>
-                  <IconButton
-                    color="secondary"
-                    onClick={() => handleDelete(metal.id)}
-                  >
+                  <IconButton color="secondary" onClick={() => handleDelete(metal.id)}>
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
