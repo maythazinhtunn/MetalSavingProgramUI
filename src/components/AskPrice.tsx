@@ -13,32 +13,40 @@ import {
   Box,
   Button,
   MenuItem,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface MetalData {
+interface MetalPair {
   id: number;
-  metal: string;
+  pair: string;
   key: string;
-  USD: string;
-  SGD: string;
-  MYR: string;
+  price: string;
   lastUpdated: string;
 }
 
 const MetalTable = () => {
-  const [metals, setMetals] = useState<MetalData[]>([
-    { id: 1, metal: "Gold", key: "XAU", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
-    { id: 2, metal: "Silver", key: "XAG", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
-    { id: 3, metal: "Platinum", key: "XPT", USD: "-", SGD: "-", MYR: "-", lastUpdated: "-" },
-  ]);
-
-  const [formData, setFormData] = useState({
-    metalId: 0,
-    USD: "",
-    SGD: "",
-    MYR: "",
+  const [metalPairs, setMetalPairs] = useState<MetalPair[]>([]);
+  
+  // State for Add Price form
+  const [addFormData, setAddFormData] = useState({
+    pairId: 0,
+    bidPrice: "",
+    askPrice: "",
   });
+
+  // State for Edit Price dialog
+  const [editFormData, setEditFormData] = useState({
+    pairId: 0,
+    bidPrice: "",
+    askPrice: "",
+  });
+
+  const [openDialog, setOpenDialog] = useState(false);
 
   useEffect(() => {
     fetchMetalPrices();
@@ -46,141 +54,224 @@ const MetalTable = () => {
 
   const fetchMetalPrices = async () => {
     try {
-      const response = await axios.get("https://uat-api.goldpluscapital.com/api/askprice");
+      const response = await axios.get("https://uat-api.goldpluscapital.com/api/exchange-rates/10am-price");
       const data = response.data;
-      const currentTimestamp = new Date().toLocaleString();
+      const transformedData: MetalPair[] = Object.keys(data).map((pairKey) => {
+        const item = data[pairKey];
+        const pair = pairKey;
+        const priceString = item.metal_unit
+          ? `${item.bid_price}/${item.ask_price} [${item.metal_unit}]`
+          : `${item.bid_price}/${item.ask_price}`;
 
-      setMetals((prevMetals) =>
-        prevMetals.map((metal) => {
-          const metalData = data[metal.key]; // Fetch metal prices from API response
-          return metalData
-            ? {
-                ...metal,
-                USD: metalData.usd || "-",
-                SGD: metalData.sgd || "-",
-                MYR: "-",
-                lastUpdated: currentTimestamp,
-              }
-            : {
-                ...metal,
-                USD: "-",
-                SGD: "-",
-                MYR: "-",
-                lastUpdated: currentTimestamp,
-              };
-        })
-      );
+        return {
+          id: item.exchange_rate_id,
+          pair: pair,
+          key: pair,
+          price: priceString,
+          lastUpdated: item.updated_at,
+        };
+      });
+
+      setMetalPairs(transformedData);
     } catch (error) {
       console.error("Error fetching metal prices:", error);
     }
   };
 
-  const handleMetalChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    const metalId = event.target.value as number;
-    setFormData((prev) => ({
+  const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+    const pairId = event.target.value as number;
+    setAddFormData((prev) => ({
       ...prev,
-      metalId,
+      pairId,
     }));
 
-    const selectedMetal = metals.find((metal) => metal.id === metalId);
-    if (selectedMetal) {
-      setFormData({
-        metalId: selectedMetal.id,
-        USD: selectedMetal.USD,
-        SGD: selectedMetal.SGD,
-        MYR: selectedMetal.MYR,
+    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+    if (selectedPair && selectedPair.price !== "-") {
+      const priceParts = selectedPair.price.split("/");
+      const bidPrice = priceParts[0];
+      const askPrice = priceParts[1].split(" ")[0];
+      setAddFormData({
+        pairId: selectedPair.id,
+        bidPrice,
+        askPrice,
+      });
+    } else {
+      setAddFormData({
+        pairId: selectedPair?.id || 0,
+        bidPrice: "",
+        askPrice: "",
       });
     }
   };
 
-  const handleFormInputChange = (
+  const handleAddFormInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    field: keyof typeof formData
+    field: keyof typeof addFormData
   ) => {
-    setFormData((prev) => ({
+    setAddFormData((prev) => ({
       ...prev,
       [field]: e.target.value,
     }));
   };
 
-  const handleSubmit = async () => {
-    const { metalId, USD, SGD, MYR } = formData;
-    if (metalId === 0) return;
+  const handleAddPrice = async () => {
+    const { pairId, bidPrice, askPrice } = addFormData;
+    if (pairId === 0) return;
 
-    const selectedMetal = metals.find((metal) => metal.id === metalId);
-    if (!selectedMetal) return;
+    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+    if (!selectedPair) return;
+
+    const [asset_from, asset_to] = selectedPair.key.split("/");
 
     const requestBody = {
-      unit: selectedMetal.key,
-      usd: parseFloat(USD) || 0,
-      sgd: parseFloat(SGD) || 0,
+      asset_from,
+      asset_to,
+      bid_price: parseFloat(bidPrice) || 0,
+      ask_price: parseFloat(askPrice) || 0,
+      metal_unit: selectedPair.key.includes("XAU") ||
+                selectedPair.key.includes("XAG") ||
+                selectedPair.key.includes("XPT")
+                ? "oz" : null,
       admin_id: "IND_00000000001",
     };
 
     try {
-      await axios.post(`https://uat-api.goldpluscapital.com/api/askprice/${selectedMetal.key.toLowerCase()}`, requestBody);
-      console.log("Price updated successfully.");
+      const response = await axios.post(
+        "https://uat-api.goldpluscapital.com/api/exchange-rates",
+        requestBody
+      );
+      console.log("Price added successfully:", response.data);
 
-      const currentTimestamp = new Date().toLocaleString();
+      setMetalPairs((prevPairs) => [
+        ...prevPairs,
+        {
+          id: response.data.exchange_rate_id,
+          pair: selectedPair.pair,
+          key: selectedPair.key,
+          price: `${bidPrice}/${askPrice}`,
+          lastUpdated: new Date().toISOString(),
+        },
+      ]);
 
-      setMetals((prevMetals) =>
-        prevMetals.map((metal) =>
-          metal.id === metalId
-            ? { ...metal, USD, SGD, MYR, lastUpdated: currentTimestamp }
-            : metal
+      setAddFormData({ pairId: 0, bidPrice: "", askPrice: "" });
+      fetchMetalPrices();
+    } catch (error) {
+      console.error("Error adding price:", error);
+    }
+  };
+
+  const handleUpdatePrice = async () => {
+    const { pairId, bidPrice, askPrice } = editFormData;
+    if (pairId === 0) return;
+
+    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+    if (!selectedPair) return;
+
+    const requestBody = {
+      bid_price: parseFloat(bidPrice) || 0,
+      ask_price: parseFloat(askPrice) || 0,
+    };
+
+    try {
+      const response = await axios.patch(
+        `https://uat-api.goldpluscapital.com/api/exchange-rates/${pairId}`,
+        requestBody
+      );
+      console.log("Price updated successfully:", response.data);
+
+      setMetalPairs((prevPairs) =>
+        prevPairs.map((pair) =>
+          pair.id === pairId
+            ? {
+                ...pair,
+                price: `${bidPrice}/${askPrice}`,
+                lastUpdated: new Date().toISOString(),
+              }
+            : pair
         )
       );
 
-      setFormData({ metalId: 0, USD: "", SGD: "", MYR: "" });
+      setEditFormData({ pairId: 0, bidPrice: "", askPrice: "" });
+      setOpenDialog(false);
+      fetchMetalPrices();
     } catch (error) {
       console.error("Error updating price:", error);
     }
   };
 
-  const handleDelete = (metalId: number) => {
-    setMetals((prevMetals) => prevMetals.filter((metal) => metal.id !== metalId));
+  const handleDelete = async (pairId: number) => {
+    const pairToDelete = metalPairs.find(pair => pair.id === pairId);
+    if (!pairToDelete) return;
+
+    try {
+      await axios.delete(`https://uat-api.goldpluscapital.com/api/exchange-rates/${pairId}`);
+      setMetalPairs((prevPairs) => prevPairs.filter((pair) => pair.id !== pairId));
+      console.log("Pair deleted successfully");
+    } catch (error) {
+      console.error("Error deleting pair:", error);
+    }
+  };
+
+  const handleEdit = (pairId: number) => {
+    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+    if (!selectedPair) return;
+
+    const priceParts = selectedPair.price.split("/");
+    const bidPrice = priceParts[0];
+    const askPrice = priceParts[1].split(" ")[0];
+
+    setEditFormData({
+      pairId: selectedPair.id,
+      bidPrice,
+      askPrice,
+    });
+    setOpenDialog(true);
+  };
+
+  const handleEditFormChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    field: keyof typeof editFormData
+  ) => {
+    setEditFormData((prev) => ({
+      ...prev,
+      [field]: e.target.value,
+    }));
   };
 
   return (
     <Box sx={{ padding: 2 }}>
+      {/* Add Price Form */}
       <Box sx={{ display: "flex", gap: 2, marginBottom: 2 }}>
         <TextField
           select
-          label="Select Metal"
-          value={formData.metalId}
-          onChange={handleMetalChange}
+          label="Select Pair"
+          value={addFormData.pairId}
+          onChange={handleAddFormPairChange}
           fullWidth
         >
-          <MenuItem value={0}>Select Metal</MenuItem>
-          {metals.map((metal) => (
-            <MenuItem key={metal.id} value={metal.id}>
-              {metal.metal}
+          <MenuItem value={0}>Select Pair</MenuItem>
+          {metalPairs.map((pair) => (
+            <MenuItem key={pair.id} value={pair.id}>
+              {pair.pair}
             </MenuItem>
           ))}
         </TextField>
         <TextField
-          label="USD Price"
+          label="Bid Price"
           type="number"
-          value={formData.USD}
-          onChange={(e) => handleFormInputChange(e, "USD")}
+          value={addFormData.bidPrice}
+          onChange={(e) => handleAddFormInputChange(e, "bidPrice")}
           fullWidth
         />
         <TextField
-          label="SGD Price"
+          label="Ask Price"
           type="number"
-          value={formData.SGD}
-          onChange={(e) => handleFormInputChange(e, "SGD")}
+          value={addFormData.askPrice}
+          onChange={(e) => handleAddFormInputChange(e, "askPrice")}
           fullWidth
         />
-        <TextField
-          label="MYR Price"
-          type="number"
-          value={formData.MYR}
-          onChange={(e) => handleFormInputChange(e, "MYR")}
-          fullWidth
-        />
-        <Button variant="contained" onClick={handleSubmit}>
-          Update Price
+        <Button variant="contained" onClick={handleAddPrice}>
+          Add Price
         </Button>
       </Box>
 
@@ -188,24 +279,23 @@ const MetalTable = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Metal</TableCell>
-              <TableCell>USD</TableCell>
-              <TableCell>SGD</TableCell>
-              <TableCell>MYR</TableCell>
+              <TableCell>Pair</TableCell>
+              <TableCell>Price (Bid/Ask)</TableCell>
               <TableCell>Last Updated</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {metals.map((metal) => (
-              <TableRow key={metal.id}>
-                <TableCell>{metal.metal}</TableCell>
-                <TableCell>{metal.USD}</TableCell>
-                <TableCell>{metal.SGD}</TableCell>
-                <TableCell>{metal.MYR}</TableCell>
-                <TableCell>{metal.lastUpdated}</TableCell>
+            {metalPairs.map((pair) => (
+              <TableRow key={pair.id}>
+                <TableCell>{pair.pair}</TableCell>
+                <TableCell>{pair.price}</TableCell>
+                <TableCell>{pair.lastUpdated}</TableCell>
                 <TableCell>
-                  <IconButton color="secondary" onClick={() => handleDelete(metal.id)}>
+                  <IconButton color="primary" onClick={() => handleEdit(pair.id)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton color="secondary" onClick={() => handleDelete(pair.id)}>
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
@@ -214,6 +304,44 @@ const MetalTable = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* Edit Price Dialog */}
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+        <DialogTitle>Edit Price</DialogTitle>
+        <DialogContent>
+          <TextField
+            label="Pair"
+            value={editFormData.pairId ? metalPairs.find((pair) => pair.id === editFormData.pairId)?.pair : ''}
+            fullWidth
+            disabled
+            margin="normal"
+          />
+          <TextField
+            label="Bid Price"
+            type="number"
+            value={editFormData.bidPrice}
+            onChange={(e) => handleEditFormChange(e, "bidPrice")}
+            fullWidth
+            margin="normal"
+          />
+          <TextField
+            label="Ask Price"
+            type="number"
+            value={editFormData.askPrice}
+            onChange={(e) => handleEditFormChange(e, "askPrice")}
+            fullWidth
+            margin="normal"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenDialog(false)} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleUpdatePrice} color="primary">
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

@@ -4,7 +4,7 @@ import AskTable from "../components/AskPrice";
 const AskPrice = () => {
   return (
     <div>
-      <h1 style={{ color: "#B8860B" }}>Admin Ask Price</h1>
+      <h1 style={{ color: "#B8860B" }}>Exchange Rates</h1>
       <AskTable />
     </div>
   );
