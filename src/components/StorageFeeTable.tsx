@@ -30,13 +30,13 @@ interface StorageFee {
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
-interface ApiResponse {
-  totalWallets: number;
-  totalPages: number;
-  currentPage: number;
-  pageSize: number;
-  stroageFee: StorageFee[]; // typo is in your API response
-}
+// interface ApiResponse {
+//   totalWallets: number;
+//   totalPages: number;
+//   currentPage: number;
+//   pageSize: number;
+//   stroageFee: StorageFee[]; // typo is in your API response
+// }
 
 const StorageFeeTable = () => {
   const [data, setData] = useState<StorageFee[]>([]);

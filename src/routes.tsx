@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router-dom";
-// import Dashboard from "./pages/Dashboard";
+import Dashboard from "./pages/Dashboard";
 import UserManagement from "./pages/UserManagement";
 import PriceManagent from "./pages/PriceManagent";
 import TransactionsManagement from "./pages/TransactionsManagement";
@@ -10,7 +10,7 @@ import Settings from "./pages/Settings";
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* <Route path="/" element={<Dashboard />} /> */}
+      <Route path="/" element={<Dashboard />} />
       <Route path="/user-management" element={<UserManagement />} />
       <Route path="/price-management" element={<PriceManagent />} />
       <Route path="/transactions-management" element={<TransactionsManagement />} />
