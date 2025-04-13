@@ -1,13 +1,13 @@
 import React from "react";
-import AskTable from "../components/AskPrice";
+import ExchangeRateTable from "../components/ExchangeRate";
 
-const AskPrice = () => {
+const ExchangeRate = () => {
   return (
     <div>
       <h1 style={{ color: "#B8860B" }}>Exchange Rates</h1>
-      <AskTable />
+      <ExchangeRateTable />
     </div>
   );
 };
 
-export default AskPrice;
+export default ExchangeRate;

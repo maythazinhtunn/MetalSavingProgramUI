@@ -21,6 +21,8 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 
+const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
+
 interface MetalPair {
   id: number;
   pair: string;
@@ -53,30 +55,44 @@ const MetalTable = () => {
   }, []);
 
   const fetchMetalPrices = async () => {
+    const defaultPairs = ["XAUUSD", "XAGUSD", "XPTUSD", "XAUSGD","XAGSGD","XPTSGD", "USDSGD"]; // desired pairs here
+  
     try {
-      const response = await axios.get("https://uat-api.goldpluscapital.com/api/exchange-rates/10am-price");
-      const data = response.data;
-      const transformedData: MetalPair[] = Object.keys(data).map((pairKey) => {
-        const item = data[pairKey];
-        const pair = pairKey;
-        const priceString = item.metal_unit
-          ? `${item.bid_price}/${item.ask_price} [${item.metal_unit}]`
-          : `${item.bid_price}/${item.ask_price}`;
-
-        return {
-          id: item.exchange_rate_id,
-          pair: pair,
-          key: pair,
-          price: priceString,
-          lastUpdated: item.updated_at,
-        };
+      const response = await axios.get(`${baseURL}/api/exchange-rates/10am-price`);
+      const apiData = response.data;
+      console.log("APIDATA", apiData)
+      const mergedData: MetalPair[] = defaultPairs.map((pairKey, index) => {
+        const item = apiData[pairKey];
+  
+        if (item) {
+          const priceString = item.metal_unit
+            ? `${item.bid_price}/${item.ask_price} [${item.metal_unit}]`
+            : `${item.bid_price}/${item.ask_price}`;
+          
+          return {
+            id: item.exchange_rate_id,
+            pair: pairKey,
+            key: pairKey,
+            price: priceString,
+            lastUpdated: item.updated_at,
+          };
+        } else {
+          return {
+            id: index + 1, // fallback ID
+            pair: pairKey,
+            key: pairKey,
+            price: "-",
+            lastUpdated: "-",
+          };
+        }
       });
-
-      setMetalPairs(transformedData);
+  
+      setMetalPairs(mergedData);
     } catch (error) {
       console.error("Error fetching metal prices:", error);
     }
   };
+  
 
   const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const pairId = event.target.value as number;
@@ -137,7 +153,7 @@ const MetalTable = () => {
 
     try {
       const response = await axios.post(
-        "https://uat-api.goldpluscapital.com/api/exchange-rates",
+        `${baseURL}/api/exchange-rates`,
         requestBody
       );
       console.log("Price added successfully:", response.data);
@@ -174,7 +190,7 @@ const MetalTable = () => {
 
     try {
       const response = await axios.patch(
-        `https://uat-api.goldpluscapital.com/api/exchange-rates/${pairId}`,
+        `${baseURL}/exchange-rates/${pairId}`,
         requestBody
       );
       console.log("Price updated successfully:", response.data);
@@ -204,7 +220,7 @@ const MetalTable = () => {
     if (!pairToDelete) return;
 
     try {
-      await axios.delete(`https://uat-api.goldpluscapital.com/api/exchange-rates/${pairId}`);
+      await axios.delete(`${baseURL}/api/exchange-rates/${pairId}`);
       setMetalPairs((prevPairs) => prevPairs.filter((pair) => pair.id !== pairId));
       console.log("Pair deleted successfully");
     } catch (error) {

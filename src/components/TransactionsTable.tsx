@@ -1,8 +1,11 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography } from "@mui/material";
+import {
+  Table, TableBody, TableCell, TableContainer, TableHead,
+  TableRow, Paper, CircularProgress, Typography, Button, Box
+} from "@mui/material";
 
+// Interfaces
 interface Transaction {
   transaction_id: string;
   trade_id: string;
@@ -16,6 +19,8 @@ interface Transaction {
   updated_at: string;
 }
 
+
+const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 interface ApiResponse {
   totalTransaction: number;
   totalPages: number;
@@ -42,15 +47,20 @@ const TransactionsTable = () => {
   const [walletData, setWalletData] = useState<{ [walletId: string]: Wallet }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(10); // Or make it user-configurable
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
-    fetchTransactions();
-  }, []);
+    fetchTransactions(page, pageSize);
+  }, [page, pageSize]);
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (page: number, pageSize: number) => {
+    setLoading(true);
     try {
-      const response = await axios.get<ApiResponse>("https://uat-api.goldpluscapital.com/api/transactions");
+      const response = await axios.get<ApiResponse>(`${baseURL}/api/transactions?page=${page}&pageSize=${pageSize}`);
       setTransactions(response.data.transactions);
+      setTotalPages(response.data.totalPages);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching transactions:", error);
@@ -64,7 +74,7 @@ const TransactionsTable = () => {
       const uniqueWalletIds = Array.from(new Set(transactions.map(tx => tx.wallet_id)));
       Promise.all(
         uniqueWalletIds.map(walletId =>
-          axios.get<Wallet>(`https://uat-api.goldpluscapital.com/api/wallets/wallets/${walletId}`)
+          axios.get<Wallet>(`${baseURL}/api/wallets/wallets/${walletId}`)
             .then(response => ({ walletId, data: response.data }))
             .catch(err => {
               console.error(`Error fetching wallet ${walletId}:`, err);
@@ -84,50 +94,69 @@ const TransactionsTable = () => {
   }, [transactions]);
 
   if (loading) return <CircularProgress />;
-
   if (error) return <Typography color="error">{error}</Typography>;
 
   return (
-    <TableContainer component={Paper}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Transaction ID</TableCell>
-          <TableCell>Trade ID</TableCell>
-            <TableCell>Trade Date</TableCell>
-            <TableCell>GSC ID</TableCell>
-            <TableCell>Wallet ID</TableCell>
-            <TableCell>DR/CR</TableCell>
-            <TableCell>Amount</TableCell>
-            <TableCell>Reference</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {transactions.map((transaction) => {
-            const wallet = walletData[transaction.wallet_id];
-            let displayAmount = transaction.amount;
-            if (wallet && ["XAU", "XAG", "XPT"].includes(wallet.unit)) {
-              // Convert the amount from oz to g if wallet unit is metal.
-              const oz = parseFloat(transaction.amount);
-              const gm = oz * 31.1035;
-              displayAmount = `${oz}oz / ${gm.toFixed(3)}g`;
-            }
-            return (
-              <TableRow key={transaction.transaction_id}>
-                <TableCell>{transaction.transaction_id}</TableCell>
-                <TableCell>{transaction.trade_id}</TableCell>
-                <TableCell>{new Date(transaction.timestamp).toLocaleDateString()}</TableCell>
-                <TableCell>{transaction.gsc_id}</TableCell>
-                <TableCell>{transaction.wallet_id}</TableCell>
-                <TableCell>{transaction.dr_cr}</TableCell>
-                <TableCell>{displayAmount}</TableCell>
-                <TableCell>{transaction.ref}</TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              {/* <TableCell>Transaction ID</TableCell> */}
+              {/* <TableCell>Trade ID</TableCell> */}
+              <TableCell>Trade Date</TableCell>
+              <TableCell>GSC ID</TableCell>
+              <TableCell>Wallet ID</TableCell>
+              <TableCell>DR/CR</TableCell>
+              <TableCell>Amount</TableCell>
+              <TableCell>Reference</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {transactions.map((transaction) => {
+              const wallet = walletData[transaction.wallet_id];
+              let displayAmount = transaction.amount;
+              if (wallet && ["XAU", "XAG", "XPT"].includes(wallet.unit)) {
+                const oz = parseFloat(transaction.amount);
+                const gm = oz * 31.1035;
+                displayAmount = `${oz}oz / ${gm.toFixed(3)}g`;
+              }
+              return (
+                <TableRow key={transaction.transaction_id}>
+                  {/* <TableCell>{transaction.transaction_id}</TableCell> */}
+                  {/* <TableCell>{transaction.trade_id}</TableCell> */}
+                  <TableCell>{new Date(transaction.timestamp).toLocaleDateString()}</TableCell>
+                  <TableCell>{transaction.gsc_id}</TableCell>
+                  <TableCell>{transaction.wallet_id}</TableCell>
+                  <TableCell>{transaction.dr_cr}</TableCell>
+                  <TableCell>{displayAmount}</TableCell>
+                  <TableCell>{transaction.ref}</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      {/* Pagination controls */}
+      <Box display="flex" justifyContent="center" mt={2} gap={2}>
+        <Button
+          variant="contained"
+          disabled={page === 1}
+          onClick={() => setPage(prev => Math.max(prev - 1, 1))}
+        >
+          Previous
+        </Button>
+        <Typography>Page {page} of {totalPages}</Typography>
+        <Button
+          variant="contained"
+          disabled={page === totalPages}
+          onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
+        >
+          Next
+        </Button>
+      </Box>
+    </>
   );
 };
 
