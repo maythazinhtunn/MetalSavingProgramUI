@@ -1,4 +1,3 @@
-
 const StorageFeeTable = () => {  
   return (
     <div>
