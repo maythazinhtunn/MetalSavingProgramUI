@@ -5,7 +5,7 @@ import {
   TableRow, Paper, CircularProgress, Typography, Button, Box,
   Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack
 } from "@mui/material";
-import { LoadingButton } from "@mui/lab";
+// import { LoadingButton } from "@mui/lab";
 
 
 // Interfaces
@@ -102,7 +102,7 @@ const StorageFeeTable = () => {
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h6"></Typography>
         <Stack direction="row" spacing={2}>
-          <LoadingButton
+          {/* <LoadingButton
             variant="contained"
             loading={actionLoading === 'collect'}
             onClick={() => handleGlobalAction('collect')}
@@ -116,7 +116,7 @@ const StorageFeeTable = () => {
             onClick={() => handleGlobalAction('execute')}
           >
             Execute Storage Fees
-          </LoadingButton>
+          </LoadingButton> */}
         </Stack>
       </Box>
 
