@@ -5,7 +5,7 @@ import {
   TableRow, Paper, CircularProgress, Typography, Button, Box,
   Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack
 } from "@mui/material";
-import { LoadingButton } from "@mui/lab";
+// import { LoadingButton } from "@mui/lab";
 
 // Interfaces
 interface StorageCacheItem {
@@ -104,7 +104,7 @@ const handleGlobalAction = async (type: 'collect' | 'execute') => {
       {/* Global Actions */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Stack direction="row" spacing={2}>
-          <LoadingButton
+          {/* <LoadingButton
             variant="contained"
             loading={actionLoading === 'collect'}
             onClick={() => handleGlobalAction('collect')}
@@ -118,7 +118,7 @@ const handleGlobalAction = async (type: 'collect' | 'execute') => {
             onClick={() => handleGlobalAction('execute')}
           >
             Execute Storage Fees
-          </LoadingButton>
+          </LoadingButton> */}
         </Stack>
       </Box>
 
