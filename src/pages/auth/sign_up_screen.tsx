@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const baseURL = process.env.API_BASE_URL;
+const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const SignUpScreen: React.FC = () => {
   const navigate = useNavigate();

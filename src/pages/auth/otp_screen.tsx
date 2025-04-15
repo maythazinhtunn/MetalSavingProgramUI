@@ -26,7 +26,7 @@ const OTPVerification = () => {
   const [error, setError] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
-  const baseURL = process.env.API_BASE_URL;
+  const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
   const handleChange = (index: number, value: string) => {
     if (value.length > 1) return;
