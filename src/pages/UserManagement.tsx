@@ -1,11 +1,11 @@
 import React from "react";
-import UserTable from "../components/UserTable";
+import UserManagementTable from "../components/UserManagementTable";
 
 const UserManagement = () => {
   return (
     <div>
       <h1>User Management</h1>
-      <UserTable />
+      <UserManagementTable />
     </div>
   );
 };

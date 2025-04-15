@@ -4,6 +4,7 @@ import UserManagement from "./pages/UserManagement";
 import PriceManagent from "./pages/PriceManagent";
 import TransactionsManagement from "./pages/TransactionsManagement";
 import StorageFee from "./pages/StorageFee";
+import User from "./pages/User";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 
@@ -15,6 +16,7 @@ const AppRoutes = () => {
       <Route path="/price-management" element={<PriceManagent />} />
       <Route path="/transactions-management" element={<TransactionsManagement />} />
       <Route path="/storage-fee" element={<StorageFee />} />
+      <Route path="/user" element={<User />} />
       <Route path="/reports" element={<Reports />} />
       <Route path="/settings" element={<Settings />} />
     </Routes>

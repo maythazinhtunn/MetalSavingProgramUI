@@ -52,6 +52,10 @@ const Sidebar = () => {
           <StorageIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Storage Fee" />
         </ListItem>
+        <ListItem component={Link} to="/user" >
+          <GroupIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="User" />
+        </ListItem>
         <ListItem component={Link} to="/reports" >
           <ReportIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Reports" />
