@@ -1,5 +1,5 @@
 import React from "react";
-import { Drawer, List, ListItem, ListItemText, Toolbar } from "@mui/material";
+import { Drawer, List, ListItem, ListItemText } from "@mui/material";
 import { Link } from "react-router-dom";
 
 // Icons
@@ -8,6 +8,9 @@ import GroupIcon from "@mui/icons-material/Group";
 import PriceCheckIcon from "@mui/icons-material/PriceCheck";
 import ReportIcon from "@mui/icons-material/Report";
 import SettingsIcon from "@mui/icons-material/Settings";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import StorageIcon from "@mui/icons-material/Storage";
+import SavingsIcon from '@mui/icons-material/Savings';
 
 const drawerWidth = 240;
 const navbarHeight = 75; // Same as Navbar
@@ -41,6 +44,18 @@ const Sidebar = () => {
         <ListItem component={Link} to="/price-management" >
           <PriceCheckIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Price" />
+        </ListItem>
+        <ListItem component={Link} to="/transactions-management" >
+          <AccountBalanceWalletIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="Transactions" />
+        </ListItem>
+        <ListItem component={Link} to="/storage-fee" >
+          <StorageIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="Storage Fee" />
+        </ListItem>
+        <ListItem component={Link} to="/autosave" >
+          <SavingsIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="Autosave" />
         </ListItem>
         <ListItem component={Link} to="/reports" >
           <ReportIcon sx={{ marginRight: 2 }} />
