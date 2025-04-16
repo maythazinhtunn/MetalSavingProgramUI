@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Box, TextField, Typography, Button, CircularProgress } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import axiosInstance from "../../api/axiosInstance";
+
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -19,7 +20,7 @@ const LoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axios.post(`${baseURL}/api/auth/login`, {
+      const response = await axiosInstance.post(`${baseURL}/api/auth/login`, {
         email,
         password,
       });

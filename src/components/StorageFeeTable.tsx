@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axiosInstance from "../api/axiosInstance";
 import {
   Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Paper, CircularProgress, Typography, Button, Box,
   Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack
 } from "@mui/material";
-// import { LoadingButton } from "@mui/lab";
+import { LoadingButton } from "@mui/lab";
 
 // Interfaces
 interface StorageCacheItem {
@@ -50,7 +50,7 @@ const StorageFeeTable = () => {
   const fetchData = async (page: number, pageSize: number) => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseURL}/api/storagefee?page=${page}&pageSize=${pageSize}`);
+      const response = await axiosInstance.get(`${baseURL}/api/storagefee?page=${page}&pageSize=${pageSize}`);
       setData(response.data.storageFee); // Update all rows
       console.log("FetchData", JSON.stringify(response.data.storageFee, null, 2));
       setTotalPages(response.data.totalPages);
@@ -67,7 +67,7 @@ const handleGlobalAction = async (type: 'collect' | 'execute') => {
   setActionLoading(type);
   const url = `${baseURL}/api/storagefee/${type}`;
   try {
-    await axios.post(url); // Perform the collect or execute action
+    await axiosInstance.post(url); // Perform the collect or execute action
 
     // Delay fetching data by 1 second
     setTimeout(() => {
@@ -104,7 +104,7 @@ const handleGlobalAction = async (type: 'collect' | 'execute') => {
       {/* Global Actions */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Stack direction="row" spacing={2}>
-          {/* <LoadingButton
+          <LoadingButton
             variant="contained"
             loading={actionLoading === 'collect'}
             onClick={() => handleGlobalAction('collect')}
@@ -118,7 +118,7 @@ const handleGlobalAction = async (type: 'collect' | 'execute') => {
             onClick={() => handleGlobalAction('execute')}
           >
             Execute Storage Fees
-          </LoadingButton> */}
+          </LoadingButton>
         </Stack>
       </Box>
 

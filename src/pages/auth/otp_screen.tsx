@@ -8,7 +8,7 @@ import {
   Alert,
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
+import axiosInstance from "../../api/axiosInstance";
 
 const OTPVerification = () => {
   const location = useLocation();
@@ -51,27 +51,30 @@ const OTPVerification = () => {
     try {
       setLoading(true);
       const otpString = otp.join("");
-
+  
       const url = `${baseURL}/api/auth/${isRegister ? "register" : "login"}/verify-otp`;
-      const response = await axios.post(url, {
+      const response = await axiosInstance.post(url, {
         email,
         otp: otpString,
       });
-
+  
+      localStorage.setItem("authToken", response.data.token);
+      localStorage.setItem("isAuthenticated", "true"); // ✅ Add this
+  
       setLoading(false);
-      navigate(isRegister ? "/sign-in" : "/dashboard");
+      navigate(isRegister ? "/sign-in" : "/dashboard"); // Go to dashboard if logged in
     } catch (err: any) {
       setLoading(false);
       setError(err?.response?.data?.message || "OTP verification failed");
     }
   };
-
+  
   const handleResend = async () => {
     try {
       setResendLoading(true);
 
       const url = `${baseURL}/api/auth/resend-otp`;
-      const response = await axios.post(url, {
+      const response = await axiosInstance.post(url, {
         email,
       });
 

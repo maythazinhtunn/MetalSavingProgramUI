@@ -7,7 +7,8 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import axiosInstance from "../../api/axiosInstance";
+
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -44,7 +45,7 @@ const SignUpScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axios.post(`${baseURL}/api/auth/register`, userData);
+      const response = await axiosInstance.post(`${baseURL}/api/auth/register`, userData);
       console.log("Signup Success:", response.data);
 
       navigate(`/confirm-otp?email=${email}&register=1`);

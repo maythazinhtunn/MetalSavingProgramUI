@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import {
   Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Paper, CircularProgress, Typography, Box,
   Button, Snackbar, Alert
 } from "@mui/material";
-
+import axiosInstance from "../api/axiosInstance";
 interface AutoSaveItem {
   plan_id: string;
   plan_name: string;
@@ -42,7 +41,7 @@ const AutoSaveTable = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseURL}/api/autosave/getAll`);
+      const response = await axiosInstance.get(`${baseURL}/api/autosave/getAll`);
       const goals = response.data.data.goals?.data || [];
       const plans = response.data.data.plans?.data || [];
 
@@ -68,7 +67,7 @@ const AutoSaveTable = () => {
   const handleSaveMetal = async () => {
     setActionLoading(true);
     try {
-      await axios.post(`${baseURL}/api/autosave/saveMetal`);
+      await axiosInstance.post(`${baseURL}/api/autosave/saveMetal`);
 
       // Optional: Wait 1 second before refreshing
       setTimeout(() => {

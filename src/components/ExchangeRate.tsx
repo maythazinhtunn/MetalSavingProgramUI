@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import axiosInstance from "../api/axiosInstance";
 import {
   Table,
   TableBody,
@@ -58,7 +58,7 @@ const MetalTable = () => {
     const defaultPairs = ["XAUUSD", "XAGUSD", "XPTUSD", "XAUSGD","XAGSGD","XPTSGD", "USDSGD"]; // desired pairs here
   
     try {
-      const response = await axios.get(`${baseURL}/api/exchange-rates/10am-price`);
+      const response = await axiosInstance.get(`${baseURL}/api/exchange-rates/10am-price`);
       const apiData = response.data;
       console.log("APIDATA", apiData)
       const mergedData: MetalPair[] = defaultPairs.map((pairKey, index) => {
@@ -152,7 +152,7 @@ const MetalTable = () => {
     };
 
     try {
-      const response = await axios.post(
+      const response = await axiosInstance.post(
         `${baseURL}/api/exchange-rates`,
         requestBody
       );
@@ -189,7 +189,7 @@ const MetalTable = () => {
     };
 
     try {
-      const response = await axios.patch(
+      const response = await axiosInstance.patch(
         `${baseURL}/exchange-rates/${pairId}`,
         requestBody
       );
@@ -220,7 +220,7 @@ const MetalTable = () => {
     if (!pairToDelete) return;
 
     try {
-      await axios.delete(`${baseURL}/api/exchange-rates/${pairId}`);
+      await axiosInstance.delete(`${baseURL}/api/exchange-rates/${pairId}`);
       setMetalPairs((prevPairs) => prevPairs.filter((pair) => pair.id !== pairId));
       console.log("Pair deleted successfully");
     } catch (error) {
