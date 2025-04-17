@@ -10,6 +10,7 @@ import ReportIcon from "@mui/icons-material/Report";
 import SettingsIcon from "@mui/icons-material/Settings";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorageIcon from "@mui/icons-material/Storage";
+import SavingsIcon from '@mui/icons-material/Savings';
 
 const drawerWidth = 240;
 const navbarHeight = 75; // Same as Navbar
@@ -52,9 +53,9 @@ const Sidebar = () => {
           <StorageIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Storage Fee" />
         </ListItem>
-        <ListItem component={Link} to="/user" >
-          <GroupIcon sx={{ marginRight: 2 }} />
-          <ListItemText primary="User" />
+        <ListItem component={Link} to="/autosave" >
+          <SavingsIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="Autosave" />
         </ListItem>
         <ListItem component={Link} to="/reports" >
           <ReportIcon sx={{ marginRight: 2 }} />

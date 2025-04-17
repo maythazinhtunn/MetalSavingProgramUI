@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axiosInstance from "../api/axiosInstance";
 import {
   Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Paper, CircularProgress, Typography, Button, Box,
   Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
-
 
 // Interfaces
 interface StorageCacheItem {
@@ -27,16 +26,7 @@ interface StorageFee {
   updated_at: string;
 }
 
-
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
-
-// interface ApiResponse {
-//   totalWallets: number;
-//   totalPages: number;
-//   currentPage: number;
-//   pageSize: number;
-//   stroageFee: StorageFee[]; // typo is in your API response
-// }
 
 const StorageFeeTable = () => {
   const [data, setData] = useState<StorageFee[]>([]);
@@ -46,21 +36,23 @@ const StorageFeeTable = () => {
   const [pageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedCache, setSelectedCache] = useState<StorageCacheItem[] | null>(null);
-
   const [actionLoading, setActionLoading] = useState<'collect' | 'execute' | null>(null);
   const [snackbar, setSnackbar] = useState<{ open: boolean, message: string, severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
   });
 
+  // Fetch the data when page or pageSize changes
   useEffect(() => {
     fetchData(page, pageSize);
   }, [page, pageSize]);
 
+  // Fetch data from the server
   const fetchData = async (page: number, pageSize: number) => {
     setLoading(true);
     try {
-      const response = await axios.get(`${baseURL}/api/storagefee?page=${page}&pageSize=${pageSize}`);
-      setData(response.data.stroageFee);
+      const response = await axiosInstance.get(`${baseURL}/api/storagefee?page=${page}&pageSize=${pageSize}`);
+      setData(response.data.storageFee); // Update all rows
+      console.log("FetchData", JSON.stringify(response.data.storageFee, null, 2));
       setTotalPages(response.data.totalPages);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -70,28 +62,39 @@ const StorageFeeTable = () => {
     }
   };
 
-  const handleGlobalAction = async (type: 'collect' | 'execute') => {
-    setActionLoading(type);
-    const url = `${baseURL}/api/storagefee/${type}`;
-    try {
-      await axios.post(url);
-      setSnackbar({
-        open: true,
-        message: `Successfully ${type === 'collect' ? 'collected' : 'executed'} storage fees.`,
-        severity: 'success',
-      });
-      fetchData(page, pageSize);
-    } catch (error) {
-      console.error(`Error during ${type}:`, error);
-      setSnackbar({
-        open: true,
-        message: `Failed to ${type} storage fees.`,
-        severity: 'error',
-      });
-    } finally {
-      setActionLoading(null);
-    }
-  };
+// Handle the global action (collect or execute)
+const handleGlobalAction = async (type: 'collect' | 'execute') => {
+  setActionLoading(type);
+  const url = `${baseURL}/api/storagefee/${type}`;
+  try {
+    await axiosInstance.post(url); // Perform the collect or execute action
+
+    // Delay fetching data by 1 second
+    setTimeout(() => {
+      fetchData(page, pageSize); // Re-fetch after delay
+    }, 1000);
+
+    // Show success message
+    setSnackbar({
+      open: true,
+      message: `Successfully ${type === 'collect' ? 'collected' : 'executed'} storage fees.`,
+      severity: 'success',
+    });
+
+  } catch (error) {
+    console.error(`Error during ${type}:`, error);
+
+    // Show error message
+    setSnackbar({
+      open: true,
+      message: `Failed to ${type} storage fees.`,
+      severity: 'error',
+    });
+  } finally {
+    setActionLoading(null);
+  }
+};
+
 
   if (loading) return <CircularProgress />;
   if (error) return <Typography color="error">{error}</Typography>;
@@ -100,7 +103,6 @@ const StorageFeeTable = () => {
     <>
       {/* Global Actions */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h6"></Typography>
         <Stack direction="row" spacing={2}>
           <LoadingButton
             variant="contained"
@@ -122,43 +124,42 @@ const StorageFeeTable = () => {
 
       {/* Table */}
       <TableContainer component={Paper}>
-  {loading ? (
-    <Box display="flex" justifyContent="center" p={2}>
-      <CircularProgress />
-    </Box>
-  ) : (
-    <Table>
-      <TableHead>
-        <TableRow>
-          <TableCell>Wallet ID</TableCell>
-          <TableCell>Source Wallet ID</TableCell>
-          <TableCell>Total Fees Due (USD)</TableCell>
-          <TableCell>Rate</TableCell>
-          <TableCell>Fees Collected At</TableCell>
-          <TableCell>Storage Cache</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {data.map((item, idx) => (
-          <TableRow key={idx}>
-            <TableCell>{item.wallet_id}</TableCell>
-            <TableCell>{item.source_wallet_id}</TableCell>
-            <TableCell>${item.total_fees_due}</TableCell>
-            <TableCell>{item.rate}</TableCell>
-            <TableCell>{item.fees_collected_at ? new Date(item.fees_collected_at).toLocaleString() : "N/A"}</TableCell>
-            <TableCell>
-              <Button variant="outlined" onClick={() => setSelectedCache(item.storage_cache)}>
-                View Cache
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  )}
+        {loading ? (
+          <Box display="flex" justifyContent="center" p={2}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Wallet ID</TableCell>
+                <TableCell>Source Wallet ID</TableCell>
+                <TableCell>Total Fees Due (USD)</TableCell>
+                <TableCell>Rate</TableCell>
+                <TableCell>Fees Collected At</TableCell>
+                <TableCell>Storage Cache</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {data.map((item, idx) => (
+                <TableRow key={idx}>
+                  <TableCell>{item.wallet_id}</TableCell>
+                  <TableCell>{item.source_wallet_id}</TableCell>
+                  <TableCell>${item.total_fees_due}</TableCell>
+                  <TableCell>{item.rate}</TableCell>
+                  <TableCell>{item.fees_collected_at ? new Date(item.fees_collected_at).toLocaleString() : "N/A"}</TableCell>
+                  <TableCell>
+                    <Button variant="outlined" onClick={() => setSelectedCache(item.storage_cache)}>
+                      View Cache
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </TableContainer>
 
-            
       {/* Pagination */}
       <Box display="flex" justifyContent="center" mt={2} gap={2}>
         <Button

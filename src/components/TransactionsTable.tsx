@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import {
   Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Paper, CircularProgress, Typography, Button, Box
 } from "@mui/material";
+import axiosInstance from "../api/axiosInstance";
 
 // Interfaces
 interface Transaction {
@@ -58,7 +58,11 @@ const TransactionsTable = () => {
   const fetchTransactions = async (page: number, pageSize: number) => {
     setLoading(true);
     try {
-      const response = await axios.get<ApiResponse>(`${baseURL}/api/transactions?page=${page}&pageSize=${pageSize}`);
+
+      const response = await axiosInstance.get<ApiResponse>(
+        `/api/transactions?page=${page}&pageSize=${pageSize}`
+      );
+
       setTransactions(response.data.transactions);
       setTotalPages(response.data.totalPages);
       setLoading(false);
@@ -74,7 +78,7 @@ const TransactionsTable = () => {
       const uniqueWalletIds = Array.from(new Set(transactions.map(tx => tx.wallet_id)));
       Promise.all(
         uniqueWalletIds.map(walletId =>
-          axios.get<Wallet>(`${baseURL}/api/wallets/wallets/${walletId}`)
+          axiosInstance.get<Wallet>(`${baseURL}/api/wallets/wallets/${walletId}`)
             .then(response => ({ walletId, data: response.data }))
             .catch(err => {
               console.error(`Error fetching wallet ${walletId}:`, err);
