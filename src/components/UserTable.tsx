@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Avatar,
   Box,
-  Collapse,
   IconButton,
   Paper,
   Table,
@@ -13,8 +12,16 @@ import {
   TableRow,
   Typography,
   Skeleton,
+  Drawer,
+  Card,
+  CardContent,
+  Select,
+  MenuItem,
+  FormControl,
+  Divider
 } from '@mui/material';
-import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
+import CloseIcon from '@mui/icons-material/Close';
+import axiosInstance from '../api/axiosInstance';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -28,6 +35,7 @@ interface Wallet {
   balance: string;
   wallet_status: string;
   kyc_status: string;
+  gsc_id?: string;
 }
 
 interface User {
@@ -43,44 +51,106 @@ interface User {
   wallets: Wallet[];
 }
 
+const WalletCard = ({
+  name,
+  balance,
+}: {
+  name: string;
+  balance: string;
+}) => {
+  const [currency, setCurrency] = useState('MYR');
+  return (
+    <Card
+      elevation={3}
+      sx={(theme) => ({
+        backgroundColor: '#fff',
+        borderRadius: 2,
+        boxShadow: theme.shadows[5],
+        width: '100%',
+        minHeight: 120,
+        mb: 2,
+      })}
+    >
+      <CardContent>
+        <Box display="flex" justifyContent="space-between">
+          <Box>
+            <Typography variant="subtitle1" fontWeight="bold">
+              {name}
+            </Typography>
+            <Typography variant="h6" fontWeight="bold">
+              {balance}
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={(theme) => ({
+                backgroundColor: theme.palette.primary.main,
+                color: '#fff',
+                borderRadius: 2,
+                px: 1,
+                py: 0.5,
+                mt: 1,
+                display: 'inline-block',
+              })}
+            >
+              {name}
+            </Typography>
+          </Box>
+          <Box textAlign="right">
+            <Typography variant="body2" color="text.secondary">
+              Asset Value
+            </Typography>
+            <Typography variant="body2">1452,856</Typography>
+            <FormControl size="small" sx={{ mt: 2 }}>
+              <Select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+              >
+                <MenuItem value="MYR">MYR</MenuItem>
+                <MenuItem value="USD">USD</MenuItem>
+                <MenuItem value="SGD">SGD</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+        </Box>
+      </CardContent>
+    </Card>
+  );
+};
+
 const UserTable = () => {
   const [users, setUsers] = useState<User[]>([]);
-  const [openRows, setOpenRows] = useState<{ [key: string]: boolean }>({});
-  const [loading, setLoading] = useState<boolean>(true); // Loading state
+  const [loading, setLoading] = useState<boolean>(true);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const toggleRow = (gsc_id: string) => {
-    setOpenRows((prev) => ({ ...prev, [gsc_id]: !prev[gsc_id] }));
+  const handleUserClick = (user: User) => {
+    setSelectedUser(user);
+    setDrawerOpen(true);
   };
 
-  // Fetch Users from API
+  const handleCloseDrawer = () => {
+    setDrawerOpen(false);
+    setSelectedUser(null);
+  };
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const userResponse = await fetch('https://uat-api.goldpluscapital.com/api/user');
-        const userData = await userResponse.json();
+        const userResponse = await axiosInstance.get<{ user: User[] }>('/api/user');
+        const walletResponse = await axiosInstance.get<{ wallets: Wallet[] }>('/api/wallets');
 
-        const usersWithWallets = await Promise.all(
-          userData.user.map(async (user: any) => {
-            const walletResponse = await fetch('https://uat-api.goldpluscapital.com/api/wallets');
-            const walletData = await walletResponse.json();
-
-            // Filter wallets for the current user
-            const userWallets = walletData.wallets.filter(
-              (wallet: any) => wallet.gsc_id === user.gsc_id
-            );
-
-            return {
-              ...user,
-              wallets: userWallets,
-            };
-          })
-        );
+        const usersWithWallets = userResponse.data.user.map((user) => {
+          const userWallets = walletResponse.data.wallets.filter(
+            (wallet) => wallet.gsc_id === user.gsc_id
+          );
+          return { ...user, wallets: userWallets };
+        });
 
         setUsers(usersWithWallets);
-        setLoading(false); // Data is loaded
       } catch (error) {
         console.error('Error fetching users or wallets:', error);
-        setLoading(false); // In case of an error, stop the loader
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -88,114 +158,100 @@ const UserTable = () => {
   }, []);
 
   return (
-    <TableContainer component={Paper}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Profile</TableCell>
-            <TableCell>Email</TableCell>
-            <TableCell>Phone</TableCell>
-            <TableCell>Role</TableCell>
-            <TableCell>Status</TableCell>
-            <TableCell />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {loading ? (
-            // Skeleton loader for each row when loading
-            Array.from({ length: 5 }).map((_, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  <Skeleton variant="circular" width={40} height={40} />
-                  <Skeleton width="100px" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton width="200px" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton width="150px" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton width="100px" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton width="80px" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton variant="rectangular" width={40} height={40} />
-                </TableCell>
+    <Box sx={{ display: 'flex', width: '100%' }}>
+      <Box
+        sx={{
+          flex: 1,
+          marginRight: drawerOpen ? '30%' : 0,
+          transition: 'margin-right 0.3s ease',
+        }}
+      >
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Profile</TableCell>
+                <TableCell>Email</TableCell>
+                <TableCell>Phone</TableCell>
+                <TableCell>Role</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
-            ))
-          ) : (
-            users.map((user) => {
-              const isOpen = openRows[user.gsc_id] || false;
-              const name = user.first_name && user.last_name
-                ? `${user.first_name} ${user.last_name}`
-                : user.username;
-
-              return (
-                <React.Fragment key={user.gsc_id}>
-                  <TableRow>
+            </TableHead>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={index}>
                     <TableCell>
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <Avatar src={user.profile_picture || undefined}>
-                          {!user.profile_picture && getInitials(user.first_name, user.last_name, user.username)}
-                        </Avatar>
-                        <Typography>{name}</Typography>
-                      </Box>
+                      <Skeleton variant="circular" width={40} height={40} />
+                      <Skeleton width="100px" />
                     </TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>{user.phone_number}</TableCell>
-                    <TableCell>{user.role}</TableCell>
-                    <TableCell>{user.status}</TableCell>
-                    <TableCell>
-                      <IconButton onClick={() => toggleRow(user.gsc_id)}>
-                        {isOpen ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-                      </IconButton>
-                    </TableCell>
+                    <TableCell><Skeleton width="200px" /></TableCell>
+                    <TableCell><Skeleton width="150px" /></TableCell>
+                    <TableCell><Skeleton width="100px" /></TableCell>
+                    <TableCell><Skeleton width="80px" /></TableCell>
                   </TableRow>
+                ))
+              ) : (
+                users.map((user) => {
+                  const name = user.first_name && user.last_name
+                    ? `${user.first_name} ${user.last_name}`
+                    : user.username;
 
-                  {/* Wallet Row */}
-                  <TableRow>
-                    <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
-                      <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                        <Box margin={2}>
-                          <Typography variant="subtitle1" gutterBottom>
-                            Wallets
-                          </Typography>
-                          <Table size="small">
-                            <TableHead>
-                              <TableRow>
-                                <TableCell>Wallet Name</TableCell>
-                                <TableCell>Unit</TableCell>
-                                <TableCell>Balance</TableCell>
-                                <TableCell>Wallet Status</TableCell>
-                                <TableCell>KYC Status</TableCell>
-                              </TableRow>
-                            </TableHead>
-                            <TableBody>
-                              {user.wallets.map((wallet) => (
-                                <TableRow key={wallet.wallet_id}>
-                                  <TableCell>{wallet.wallet_name}</TableCell>
-                                  <TableCell>{wallet.unit}</TableCell>
-                                  <TableCell>{parseFloat(wallet.balance).toLocaleString()}</TableCell>
-                                  <TableCell>{wallet.wallet_status}</TableCell>
-                                  <TableCell>{wallet.kyc_status}</TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
+                  return (
+                    <TableRow key={user.gsc_id} hover onClick={() => handleUserClick(user)} sx={{ cursor: 'pointer' }}>
+                      <TableCell>
+                        <Box display="flex" alignItems="center" gap={1}>
+                          <Avatar src={user.profile_picture || undefined}>
+                            {!user.profile_picture && getInitials(user.first_name, user.last_name, user.username)}
+                          </Avatar>
+                          <Typography>{name}</Typography>
                         </Box>
-                      </Collapse>
-                    </TableCell>
-                  </TableRow>
-                </React.Fragment>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
-    </TableContainer>
+                      </TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell>{user.phone_number}</TableCell>
+                      <TableCell>{user.role}</TableCell>
+                      <TableCell>{user.status}</TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
+
+      <Drawer
+        anchor="right"
+        open={drawerOpen}
+        onClose={handleCloseDrawer}
+        variant="persistent"
+        PaperProps={{
+          sx: {
+            width: '25%',
+            maxWidth: '400px',
+            boxSizing: 'border-box',
+            p: 2,
+          },
+        }}
+      >
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+        <Typography variant="h6">{selectedUser ? `${selectedUser.first_name} ${selectedUser.last_name}'s Wallets` : "Unknown Person's Wallets"}</Typography>
+          <IconButton onClick={handleCloseDrawer}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
+        <Divider sx={{ my: 1 }} />
+        <Box sx={{ overflowY: 'auto', maxHeight: 'calc(100vh - 80px)' }}>
+          {selectedUser?.wallets.map((wallet) => (
+            <WalletCard
+              key={wallet.wallet_id}
+              name={wallet.wallet_name}
+              balance={parseFloat(wallet.balance).toLocaleString()}
+            />
+          ))}
+        </Box>
+      </Drawer>
+    </Box>
   );
 };
 
