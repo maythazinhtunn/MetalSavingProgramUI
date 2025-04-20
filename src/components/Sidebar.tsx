@@ -24,16 +24,16 @@ const Sidebar = () => {
         width: drawerWidth,
         flexShrink: 0,
         "& .MuiDrawer-paper": {
-          backgroundColor: "#f2f3f4", // Ensures the paper inside the drawer also has the background color
+          backgroundColor: "#f2f3f4",
           width: drawerWidth,
           boxSizing: "border-box",
-          top: navbarHeight, // Starts below the Navbar
-          height: `calc(100vh - ${navbarHeight}px)`, // Sidebar spans full height
+          top: navbarHeight,
+          height: `calc(100vh - ${navbarHeight}px)`,
         },
       }}
     >
       <List>
-        <ListItem component={Link} to="/" >
+        <ListItem component={Link} to="/dashboard" >
           <DashboardIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Dashboard" />
         </ListItem>

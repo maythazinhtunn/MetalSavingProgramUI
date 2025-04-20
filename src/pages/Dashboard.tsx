@@ -4,6 +4,7 @@ import axios from "axios";
 import { Box, Typography, Skeleton, Button, TextField, MenuItem, Select, InputLabel, FormControl, Stack, Card, CardContent, CircularProgress } from "@mui/material";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip } from "chart.js";
+import axiosInstance from "../api/axiosInstance";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -48,12 +49,11 @@ const Dashboard = () => {
     const fetchWallets = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(
-          "https://uat-api.goldpluscapital.com/api/wallets/user/IND_00000000002"
-        );
-        if (response.data.result) {
-          setWallets(response.data.data);
-        }
+        const userString = localStorage.getItem("userInfo");
+        const user = userString ? JSON.parse(userString) : null;
+        const gscID = user.gsc_id;
+        const response = await axiosInstance.get<{ data: Wallet[] }>(`/api/wallets/user/${gscID}`);
+        setWallets(response.data.data);
       } catch (error) {
         console.error("Error fetching wallets:", error);
       } finally {

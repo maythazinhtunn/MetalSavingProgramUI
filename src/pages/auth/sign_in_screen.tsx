@@ -4,8 +4,6 @@ import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
 
-const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
-
 const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
 
@@ -20,7 +18,7 @@ const LoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axiosInstance.post(`${baseURL}/api/auth/login`, {
+      const response = await axiosInstance.post(`https://uat-api.goldpluscapital.com/api/auth/login`, {
         email,
         password,
       });
