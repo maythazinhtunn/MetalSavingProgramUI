@@ -29,7 +29,7 @@ const LoginScreen: React.FC = () => {
 
       navigate(`/confirm-otp?email=${email}&register=0`);
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.error || "Login failed");
     } finally {
       setLoading(false);
     }
