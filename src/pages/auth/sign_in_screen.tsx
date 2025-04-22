@@ -3,7 +3,6 @@ import { Box, TextField, Typography, Button, CircularProgress } from "@mui/mater
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
-
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const LoginScreen: React.FC = () => {
@@ -11,11 +10,21 @@ const LoginScreen: React.FC = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    // Prevent default form submission behavior that might cause reload
+    if (e) {
+      e.preventDefault();
+    }
+
+    // Basic validation
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -26,17 +35,32 @@ const LoginScreen: React.FC = () => {
       });
 
       console.log("Login successful:", response.data);
-
       navigate(`/confirm-otp?email=${email}&register=0`);
     } catch (err: any) {
-      setError(err.response?.data?.error || "Login failed");
+      // Make sure to catch all types of errors
+      if (err.response) {
+        setError(err.response.data?.error || "Login failed");
+      } else if (err.request) {
+        setError("Network error - please try again");
+      } else {
+        setError("An unexpected error occurred");
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleLogin();
+  };
+
   return (
-    <Box sx={{ maxWidth: 400, mx: "auto", mt: 10, p: 3, bgcolor: "white", borderRadius: 2, boxShadow: 3 }}>
+    <Box 
+      component="form"
+      onSubmit={handleSubmit}
+      sx={{ maxWidth: 400, mx: "auto", mt: 10, p: 3, bgcolor: "white", borderRadius: 2, boxShadow: 3 }}
+    >
       <Typography variant="h4" fontWeight="bold" gutterBottom>
         Sign In
       </Typography>
@@ -46,8 +70,12 @@ const LoginScreen: React.FC = () => {
         label="Email"
         type="email"
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          setError(null);
+        }}
         margin="normal"
+        required
       />
 
       <TextField
@@ -55,8 +83,12 @@ const LoginScreen: React.FC = () => {
         label="Password"
         type="password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(e) => {
+          setPassword(e.target.value);
+          setError(null);
+        }}
         margin="normal"
+        required
       />
 
       {error && (
@@ -71,7 +103,13 @@ const LoginScreen: React.FC = () => {
             <CircularProgress color="warning" />
           </Box>
         ) : (
-          <Button fullWidth variant="contained" color="warning" onClick={handleLogin}>
+          <Button 
+            fullWidth 
+            type="submit"
+            variant="contained" 
+            color="warning" 
+            disabled={loading}
+          >
             Sign In
           </Button>
         )}
@@ -79,7 +117,7 @@ const LoginScreen: React.FC = () => {
 
       <Box sx={{ mt: 2, textAlign: "center" }}>
         <Typography variant="body2">
-          Don’t have an account?{" "}
+          Don't have an account?{" "}
           <span
             style={{ color: "#DAA520", cursor: "pointer" }}
             onClick={() => navigate("/sign-up")}
