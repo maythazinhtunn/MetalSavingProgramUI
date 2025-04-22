@@ -29,7 +29,7 @@ const LoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axiosInstance.post(`https://uat-api.goldpluscapital.com/api/auth/login`, {
+      const response = await axiosInstance.post(`${baseURL}/api/auth/login`, {
         email,
         password,
       });
