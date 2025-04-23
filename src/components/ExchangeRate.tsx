@@ -137,8 +137,9 @@ const MetalTable = () => {
     const selectedPair = metalPairs.find((pair) => pair.id === pairId);
     if (!selectedPair) return;
 
-    const [asset_from, asset_to] = selectedPair.key.split("/");
-
+    // const [asset_from, asset_to] = selectedPair.key.split("/");
+    const asset_from = selectedPair.key.slice(0, 3);
+    const asset_to = selectedPair.key.slice(-3);
     const requestBody = {
       asset_from,
       asset_to,
@@ -190,7 +191,7 @@ const MetalTable = () => {
 
     try {
       const response = await axiosInstance.patch(
-        `${baseURL}/exchange-rates/${pairId}`,
+        `${baseURL}/api/exchange-rates/${pairId}`,
         requestBody
       );
       console.log("Price updated successfully:", response.data);
