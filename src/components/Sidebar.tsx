@@ -11,6 +11,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorageIcon from "@mui/icons-material/Storage";
 import SavingsIcon from '@mui/icons-material/Savings';
+import AlarmIcon from '@mui/icons-material/Alarm';
 
 const drawerWidth = 240;
 const navbarHeight = 75; // Same as Navbar
@@ -64,6 +65,10 @@ const Sidebar = () => {
         <ListItem component={Link} to="/settings" >
           <SettingsIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Settings" />
+        </ListItem>
+        <ListItem component={Link} to="/morning-call-subscription" >
+          <AlarmIcon sx={{ marginRight: 2 }} />
+          <ListItemText primary="Morning Call Subscription" />
         </ListItem>
       </List>
     </Drawer>
