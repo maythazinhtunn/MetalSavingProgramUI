@@ -9,6 +9,19 @@ import {
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
+const inputStyle = {
+  '& label.Mui-focused': {
+    color: '#B8860B',
+  },
+  '& .MuiOutlinedInput-root': {
+    '&.Mui-focused fieldset': {
+      borderColor: '#B8860B',
+    },
+  },
+  '& input': {
+    caretColor: '#B8860B',
+  },
+};
 
 const SignUpScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -48,7 +61,7 @@ const SignUpScreen: React.FC = () => {
 
       navigate(`/confirm-otp?email=${email}&register=1`);
     } catch (err: any) {
-      const msg = err.response?.data?.message || "Signup failed. Try again.";
+      const msg = err.response?.data?.error || "Signup failed. Try again.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -78,6 +91,7 @@ const SignUpScreen: React.FC = () => {
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       <Box sx={{ display: "flex", gap: 2 }}>
@@ -87,6 +101,7 @@ const SignUpScreen: React.FC = () => {
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
           margin="normal"
+          sx={inputStyle}
         />
         <TextField
           fullWidth
@@ -94,6 +109,7 @@ const SignUpScreen: React.FC = () => {
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
           margin="normal"
+          sx={inputStyle}
         />
       </Box>
 
@@ -104,6 +120,7 @@ const SignUpScreen: React.FC = () => {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       <TextField
@@ -113,6 +130,7 @@ const SignUpScreen: React.FC = () => {
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       <TextField
@@ -122,6 +140,7 @@ const SignUpScreen: React.FC = () => {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       <TextField
@@ -131,6 +150,7 @@ const SignUpScreen: React.FC = () => {
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       {error && (
@@ -142,15 +162,10 @@ const SignUpScreen: React.FC = () => {
       <Box sx={{ mt: 3 }}>
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <CircularProgress color="warning" />
+            <CircularProgress sx={{ color: "#B8860B" }} />
           </Box>
         ) : (
-          <Button
-            fullWidth
-            variant="contained"
-            color="warning"
-            onClick={handleSignUp}
-          >
+          <Button fullWidth variant="contained" sx={{ backgroundColor: "#B8860B" }} onClick={handleSignUp}>
             Sign Up
           </Button>
         )}
@@ -160,7 +175,7 @@ const SignUpScreen: React.FC = () => {
         <Typography variant="body2">
           Already have an account?{" "}
           <span
-            style={{ color: "#DAA520", cursor: "pointer" }}
+            style={{ color: "#B8860B", cursor: "pointer" }}
             onClick={() => navigate("/sign-in")}
           >
             Sign In

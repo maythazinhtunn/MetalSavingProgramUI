@@ -3,6 +3,19 @@ import { Box, TextField, Typography, Button, CircularProgress } from "@mui/mater
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
+const inputStyle = {
+  '& label.Mui-focused': {
+      color: '#B8860B',
+  },
+  '& .MuiOutlinedInput-root': {
+      '&.Mui-focused fieldset': {
+          borderColor: '#B8860B',
+      },
+  },
+  '& input': {
+      caretColor: '#B8860B',
+  },
+};
 
 const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +40,7 @@ const LoginScreen: React.FC = () => {
 
       navigate(`/confirm-otp?email=${email}&register=0`);
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.error || "Login failed");
     } finally {
       setLoading(false);
     }
@@ -46,6 +59,7 @@ const LoginScreen: React.FC = () => {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       <TextField
@@ -55,6 +69,7 @@ const LoginScreen: React.FC = () => {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         margin="normal"
+        sx={inputStyle}
       />
 
       {error && (
@@ -66,10 +81,10 @@ const LoginScreen: React.FC = () => {
       <Box sx={{ mt: 3 }}>
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <CircularProgress color="warning" />
+            <CircularProgress sx={{ color: "#B8860B" }} />
           </Box>
         ) : (
-          <Button fullWidth variant="contained" color="warning" onClick={handleLogin}>
+          <Button fullWidth variant="contained" sx={{ backgroundColor: "#B8860B" }} onClick={handleLogin}>
             Sign In
           </Button>
         )}
@@ -79,7 +94,7 @@ const LoginScreen: React.FC = () => {
         <Typography variant="body2">
           Don’t have an account?{" "}
           <span
-            style={{ color: "#DAA520", cursor: "pointer" }}
+            style={{ color: "#B8860B", cursor: "pointer" }}
             onClick={() => navigate("/sign-up")}
           >
             Sign Up

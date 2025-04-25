@@ -49,7 +49,7 @@ const OTPVerification = () => {
     try {
       setLoading(true);
       const otpString = otp.join("");
-  
+
       const url = `https://uat-api.goldpluscapital.com/api/auth/${isRegister ? "register" : "login"}/verify-otp`;
       const response = await axiosInstance.post(url, {
         email,
@@ -59,15 +59,15 @@ const OTPVerification = () => {
       localStorage.setItem("userInfo", JSON.stringify(response.data.user));
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("isAuthenticated", "true");
-  
+
       setLoading(false);
       navigate(isRegister ? "/sign-in" : "/dashboard");
     } catch (err: any) {
       setLoading(false);
-      setError(err?.response?.data?.message || "OTP verification failed");
+      setError(err?.response?.data?.error || "OTP verification failed");
     }
   };
-  
+
   const handleResend = async () => {
     try {
       setResendLoading(true);
@@ -107,7 +107,20 @@ const OTPVerification = () => {
                 inputsRef.current[index - 1]?.focus();
               }
             }}
-            sx={{ width: 50 }}
+            sx={{
+              width: 50,
+              '& label.Mui-focused': {
+                color: '#B8860B',
+              },
+              '& .MuiOutlinedInput-root': {
+                '&.Mui-focused fieldset': {
+                  borderColor: '#B8860B',
+                },
+              },
+              '& input': {
+                caretColor: '#B8860B',
+              },
+            }}
           />
         ))}
       </Box>
@@ -130,7 +143,7 @@ const OTPVerification = () => {
       </Typography>
 
       {resendMessage && (
-        <Typography variant="body2" color="text.secondary" mt={1}>
+        <Typography variant="body2" color="#B8860B" mt={1}>
           {resendMessage}
         </Typography>
       )}
