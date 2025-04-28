@@ -94,32 +94,41 @@ const MetalTable = () => {
   };
   
 
+  // const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  //   const pairId = event.target.value as number;
+  //   setAddFormData((prev) => ({
+  //     ...prev,
+  //     pairId,
+  //   }));
+
+  //   const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+  //   if (selectedPair && selectedPair.price !== "-") {
+  //     const priceParts = selectedPair.price.split("/");
+  //     const bidPrice = priceParts[0];
+  //     const askPrice = priceParts[1].split(" ")[0];
+  //     setAddFormData({
+  //       pairId: selectedPair.id,
+  //       bidPrice,
+  //       askPrice,
+  //     });
+  //   } else {
+  //     setAddFormData({
+  //       pairId: selectedPair?.id || 0,
+  //       bidPrice: "",
+  //       askPrice: "",
+  //     });
+  //   }
+  // };
+
   const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const pairId = event.target.value as number;
-    setAddFormData((prev) => ({
-      ...prev,
+    setAddFormData({
       pairId,
-    }));
-
-    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
-    if (selectedPair && selectedPair.price !== "-") {
-      const priceParts = selectedPair.price.split("/");
-      const bidPrice = priceParts[0];
-      const askPrice = priceParts[1].split(" ")[0];
-      setAddFormData({
-        pairId: selectedPair.id,
-        bidPrice,
-        askPrice,
-      });
-    } else {
-      setAddFormData({
-        pairId: selectedPair?.id || 0,
-        bidPrice: "",
-        askPrice: "",
-      });
-    }
+      bidPrice: "", // <-- Always empty
+      askPrice: "", // <-- Always empty
+    });
   };
-
+  
   const handleAddFormInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     field: keyof typeof addFormData
