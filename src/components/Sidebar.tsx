@@ -65,11 +65,7 @@ const Sidebar = () => {
         <ListItem component={Link} to="/settings" >
           <SettingsIcon sx={{ marginRight: 2 }} />
           <ListItemText primary="Settings" />
-        </ListItem>
-        <ListItem component={Link} to="/morning-call-subscription" >
-          <AlarmIcon sx={{ marginRight: 2 }} />
-          <ListItemText primary="Morning Call Subscription" />
-        </ListItem>
+        </ListItem>       
       </List>
     </Drawer>
   );

@@ -1,4 +1,5 @@
 export interface FormData {
+  id?: number;
   gsc_id: string;
   name: string;
   email: string;
@@ -24,6 +25,13 @@ export interface ErrorState {
   unit?: string;
   metal_type?: string;
   [key: string]: string | undefined; 
+}
+
+export interface MorningCallSubscriptionFormProps {
+  initialData?: FormData;
+  isEdit?: boolean;
+  onSuccess?: () => void;
+  onClose?: () => void;
 }
 
 // Custom components props
@@ -70,4 +78,30 @@ export interface CustomCheckboxGroupProps {
   error?: boolean;
   helperText?: string;
   required?: boolean;
+}
+
+//MorningCallUserTable.tsx
+export interface User {
+  id: number;
+  gsc_id: string;
+  name: string;
+  email: string;
+  phone_no: string;
+  whatsapp_no: string;
+  currency: string[];
+  unit: string[];
+  metal_type: string[];
+  status: string;
+  whatsapp_registration: boolean;
+  email_registration: boolean;
+  language: string;
+  timezone: string;
+}
+
+export interface ApiResponse {
+  totalTransaction: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  transactions: User[];
 }

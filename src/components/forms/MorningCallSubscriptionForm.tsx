@@ -2,31 +2,36 @@ import { useState } from "react";
 import axios from "axios";
 import { Box, Button, Typography, Paper } from "@mui/material";
 import { toast } from "react-toastify";
-import { ToastContainer } from "react-toastify";
-import { FormData, ErrorState } from "../types/formTypes";
-import { CustomSelect } from "../components/forms/CustomSelect";
-import { CustomTextField } from "../components/forms/CustomTextField";
-import { CustomCheckbox } from "../components/forms/CustomCheckbox";
-import { CustomCheckboxGroup } from "../components/forms/CustomCheckboxGroup";
+import { FormData, ErrorState, MorningCallSubscriptionFormProps, } from "../../types/formTypes";
+import { CustomSelect } from "../../components/forms/CustomSelect";
+import { CustomTextField } from "../../components/forms/CustomTextField";
+import { CustomCheckbox } from "../../components/forms/CustomCheckbox";
+import { CustomCheckboxGroup } from "../../components/forms/CustomCheckboxGroup";
 import { SelectChangeEvent } from "@mui/material";
-import { formSelectOptions } from "../constants/formOptions";
+import { formSelectOptions } from "../../constants/formOptions";
 
 const morningCallBaseURL = process.env.REACT_APP_MORNING_CALL_API_BASE_URL;
 
-const MorningCallSubscriptionTable = () => {
+const MorningCallSubscriptionForm = ({
+  initialData,
+  isEdit = false,
+  onSuccess = () => {},
+  onClose = () => {},
+}: MorningCallSubscriptionFormProps) => {
   const [formData, setFormData] = useState<FormData>({
     gsc_id: "",
     name: "",
     email: "",
     phone_no: "",
     whatsapp_no: "",
-    language: "default",
+    language: "Default",
     timezone: "Asia/Singapore",
     currency: [],
     unit: [],
     metal_type: [],
     whatsapp_registration: false,
     email_registration: false,
+    ...initialData,
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -39,10 +44,16 @@ const MorningCallSubscriptionTable = () => {
     let isValid = true;
 
     // Required fields validation
-    if (!formData.gsc_id.trim()) {
+    // if (!formData.gsc_id.trim()) {
+    //   errors.gsc_id = "GSC ID is required";
+    //   isValid = false;
+    // }
+
+    if (!isEdit && !formData.gsc_id.trim()) {
       errors.gsc_id = "GSC ID is required";
       isValid = false;
     }
+
     if (!formData.name.trim()) {
       errors.name = "Full name is required";
       isValid = false;
@@ -65,10 +76,12 @@ const MorningCallSubscriptionTable = () => {
       errors.currency = "Please select at least one currency";
       isValid = false;
     }
+
     if (formData.unit.length === 0) {
       errors.unit = "Please select at least one unit";
       isValid = false;
     }
+
     if (formData.metal_type.length === 0) {
       errors.metal_type = "Please select at least one metal type";
       isValid = false;
@@ -81,29 +94,54 @@ const MorningCallSubscriptionTable = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setSubmitting(true);
     setSubmitError("");
     setSubmitSuccess(false);
 
     try {
-      const response = await axios.post(
-        `${morningCallBaseURL}/users/register`,
-        formData
-      );
+      const url = isEdit
+        ? `${morningCallBaseURL}/users/id/${formData.id}`
+        : `${morningCallBaseURL}/users/register`;
 
-      if (response.status === 200 || response.status === 201) {
-        toast.success("Registration successful!");
+      const method = isEdit ? "put" : "post";
+
+      const response = await axios[method](url, formData);
+
+      if (
+        response.status === 200 ||
+        response.status === 201 ||
+        response.status === 202
+      ) {
+        toast.success(
+          isEdit ? "Update successful!" : "Registration successful!"
+        );
+        onSuccess();
+        if (!isEdit) {
+          setFormData({
+            gsc_id: "",
+            name: "",
+            email: "",
+            phone_no: "",
+            whatsapp_no: "",
+            language: "Default",
+            timezone: "Asia/Singapore",
+            currency: [],
+            unit: [],
+            metal_type: [],
+            whatsapp_registration: false,
+            email_registration: false,
+          });
+        }
+        onClose();
         setFormData({
           gsc_id: "",
           name: "",
           email: "",
           phone_no: "",
           whatsapp_no: "",
-          language: "default",
+          language: "Default",
           timezone: "Asia/Singapore",
           currency: [],
           unit: [],
@@ -120,27 +158,34 @@ const MorningCallSubscriptionTable = () => {
       if (error.response) {
         const { data, status } = error.response;
 
-        if (status === 400) {
+        if (status === 400 || status === 409) {
           const errorMessage = data.detail.toLowerCase();
+          let errorMsg = data.detail;
 
           // Map backend errors to field errors
           const newErrors: ErrorState = {};
 
           if (errorMessage.includes("email")) {
-            newErrors.email = "This email is already registered";
+            // newErrors.email = "This email is already registered";
+            errorMsg = "This email is already registered";
           }
           if (errorMessage.includes("phone")) {
-            newErrors.phone_no = "This phone number is already registered";
+            // newErrors.phone_no = "This phone number is already registered";
+            errorMsg = "This phone number is already registered";
           }
           if (errorMessage.includes("whatsapp")) {
-            newErrors.whatsapp_no =
-              "This WhatsApp number is already registered";
+            // newErrors.whatsapp_no =
+            //   "This WhatsApp number is already registered";
+            errorMsg = "This WhatsApp number is already registered";
           }
 
-          if (Object.keys(newErrors).length > 0) {
-            setFieldErrors(newErrors);
-            return;
-          }
+          toast.error(errorMsg);
+          return;
+
+          // if (Object.keys(newErrors).length > 0) {
+          //   setFieldErrors(newErrors);
+          //   return;
+          // }
         }
 
         toast.error(data.detail || "Something went wrong. Please try again.");
@@ -171,7 +216,7 @@ const MorningCallSubscriptionTable = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     // Clear error if language is changed from default
-    if (name === "language" && value !== "default" && fieldErrors.language) {
+    if (name === "language" && value !== "Default" && fieldErrors.language) {
       setFieldErrors((prev) => {
         const next = { ...prev };
         delete next.language;
@@ -220,29 +265,20 @@ const MorningCallSubscriptionTable = () => {
       sx={{ maxWidth: 800, mx: "auto", p: 3 }}
     >
       <Paper elevation={3} sx={{ p: 3 }}>
-        <ToastContainer
-          position="top-right"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-        />
         <Typography variant="h6" gutterBottom>
-          Morning Call Subscription Form
+          {isEdit ? "Edit User" : "Morning Call Subscription Form"}
         </Typography>
 
-        <CustomTextField
-          name="gsc_id"
-          label="GSC ID"
-          value={formData.gsc_id}
-          onChange={handleInputChange}
-          error={Boolean(fieldErrors.gsc_id)}
-          helperText={fieldErrors.gsc_id}
-        />
+        {!isEdit && (
+          <CustomTextField
+            name="gsc_id"
+            label="GSC ID"
+            value={formData.gsc_id}
+            onChange={handleInputChange}
+            error={Boolean(fieldErrors.gsc_id)}
+            helperText={fieldErrors.gsc_id}
+          />
+        )}
 
         <CustomTextField
           name="name"
@@ -360,7 +396,7 @@ const MorningCallSubscriptionTable = () => {
 
         {submitSuccess && (
           <Typography color="success.main" sx={{ mt: 2 }}>
-            Registration successful!
+            {isEdit ? "Update successful!" : "Registration successful!"}
           </Typography>
         )}
 
@@ -371,11 +407,11 @@ const MorningCallSubscriptionTable = () => {
           sx={{ mt: 3 }}
           fullWidth
         >
-          {submitting ? "Submitting..." : "Register"}
+          {submitting ? "Submitting..." : isEdit ? "Update" : "Register"}
         </Button>
       </Paper>
     </Box>
   );
 };
 
-export default MorningCallSubscriptionTable;
+export default MorningCallSubscriptionForm;

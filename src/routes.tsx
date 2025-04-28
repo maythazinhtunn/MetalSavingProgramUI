@@ -10,7 +10,6 @@ import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import PrivateRoute from "./components/PrivateRoute";
 import LoginScreen from "./pages/auth/sign_in_screen"
-import MorningCallSubscription from "./pages/MorningCallSubscription";
 
 const AppRoutes = () => {
   return (
@@ -55,11 +54,6 @@ const AppRoutes = () => {
       <Route path="/settings" element={
         <PrivateRoute>
           <Settings />
-        </PrivateRoute>
-      } />
-      <Route path="/morning-call-subscription" element={
-        <PrivateRoute>
-          <MorningCallSubscription />
         </PrivateRoute>
       } />
     </Routes>

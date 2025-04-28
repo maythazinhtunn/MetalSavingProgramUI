@@ -1,8 +1,8 @@
 export const formSelectOptions = {
     language: [
-      { value: "default", label: "Default" },
-      { value: "english", label: "English" },
-      { value: "chinese", label: "Chinese" },
+      { value: "Default", label: "Default" },
+      { value: "English", label: "English" },
+      { value: "Chinese", label: "Chinese" },
     ],
     timezone: [
       { value: "Asia/Singapore", label: "Asia/Singapore" },
