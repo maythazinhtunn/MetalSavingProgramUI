@@ -4,6 +4,10 @@ const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const axiosInstance = axios.create({
     baseURL,
+    headers: {
+        "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true" 
+      }
 });
 
 // Request interceptor to add token
