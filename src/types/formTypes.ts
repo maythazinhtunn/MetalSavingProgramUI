@@ -80,7 +80,7 @@ export interface CustomCheckboxGroupProps {
   required?: boolean;
 }
 
-//MorningCallUserTable.tsx
+//MorningCallUserTable.tsx UserDetaiilsPage.tsx
 export interface User {
   id: number;
   gsc_id: string;
@@ -96,6 +96,13 @@ export interface User {
   email_registration: boolean;
   language: string;
   timezone: string;
+  error_count: number;
+  error_message_sent: boolean;
+  cooldown: string;
+  query_count: number;
+  plan_id: string | null;
+  start_date: string | null;
+  end_date: string | null;
 }
 
 export interface ApiResponse {

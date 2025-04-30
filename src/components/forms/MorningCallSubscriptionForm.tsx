@@ -43,12 +43,6 @@ const MorningCallSubscriptionForm = ({
     const errors: ErrorState = {};
     let isValid = true;
 
-    // Required fields validation
-    // if (!formData.gsc_id.trim()) {
-    //   errors.gsc_id = "GSC ID is required";
-    //   isValid = false;
-    // }
-
     if (!isEdit && !formData.gsc_id.trim()) {
       errors.gsc_id = "GSC ID is required";
       isValid = false;
@@ -109,11 +103,7 @@ const MorningCallSubscriptionForm = ({
 
       const response = await axios[method](url, formData);
 
-      if (
-        response.status === 200 ||
-        response.status === 201 ||
-        response.status === 202
-      ) {
+      if ( response.status === 200 || response.status === 201 || response.status === 202 ) {
         toast.success(
           isEdit ? "Update successful!" : "Registration successful!"
         );
