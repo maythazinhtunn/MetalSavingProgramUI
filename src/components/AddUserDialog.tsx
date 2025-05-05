@@ -7,7 +7,6 @@ import {
     TextField,
     Button,
     Box,
-    Grid
 } from '@mui/material';
 
 interface AddUserDialogProps {
