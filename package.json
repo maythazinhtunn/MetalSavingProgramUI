@@ -18,6 +18,7 @@
     "axios": "^1.8.4",
     "chart.js": "^4.4.8",
     "jwt-decode": "^4.0.0",
+    "material-ui-confirm": "^4.0.0",
     "react": "^19.1.0",
     "react-chartjs-2": "^5.3.0",
     "react-dom": "^19.1.0",
@@ -52,6 +53,7 @@
     ]
   },
   "devDependencies": {
+    "@types/material-ui": "^0.21.18",
     "@types/node": "^22.14.1",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2"
