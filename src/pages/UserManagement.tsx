@@ -2,15 +2,26 @@ import React, { useState } from "react";
 import { AppBar, Toolbar, Typography, Button, Box } from "@mui/material";
 import UserTable from "../components/UserTable";
 import MorningCallUserTable from "../components/MorningCallUserTable";
+import AddFundDialog from "../components/AddFundDialog";
 
 const UserManagement = () => {
   const [selectedTab, setSelectedTab] = useState<"autosave" | "morningcall">("autosave");
+  const [openAddFundDialog, setOpenAddFundDialog] = useState(false);
 
   return (
     <div>
-      <Typography variant="h5" sx={{ flexGrow: 1, pb: 2, color: "#B8860B" }}>
-        User Management
-      </Typography>
+      <Box sx={{ display: "flex", justifyContent: "space-between", py: 2 }}>
+        <Typography variant="h5" sx={{ flexGrow: 1, color: "#B8860B" }}>
+          User Management
+        </Typography>
+        <Button
+          sx={{
+            backgroundColor: "#B8860B",
+            color: "white"
+          }}
+          onClick={() => setOpenAddFundDialog(true)}
+        >Add Fund to User</Button>
+      </Box>
 
       <AppBar position="static" sx={{ backgroundColor: "black" }}>
         <Toolbar>
@@ -42,6 +53,11 @@ const UserManagement = () => {
       <div style={{ padding: "20px" }}>
         {selectedTab === "autosave" ? <UserTable /> : <MorningCallUserTable />}
       </div>
+
+      <AddFundDialog
+        open={openAddFundDialog}
+        onClose={() => setOpenAddFundDialog(false)}
+      />
     </div>
   );
 };

@@ -60,7 +60,7 @@ const Sidebar = () => {
         </ListItem>
         <ListItem component={Link} to="/reports" >
           <ReportIcon sx={{ marginRight: 2 }} />
-          <ListItemText primary="Reports" />
+          <ListItemText primary="Liquidity Dashboard" />
         </ListItem>
         <ListItem component={Link} to="/settings" >
           <SettingsIcon sx={{ marginRight: 2 }} />
