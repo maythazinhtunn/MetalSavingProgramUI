@@ -1,3 +1,4 @@
+import { User } from "./formTypes";
 export interface MorningCallUser {
     gsc_id: string;
     name: string;
@@ -27,5 +28,5 @@ export interface MorningCallUser {
     totalPages: number;
     currentPage: number;
     pageSize: number;
-    users: MorningCallUser[];
+    users: User[];
   }

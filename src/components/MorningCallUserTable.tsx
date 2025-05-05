@@ -5,6 +5,11 @@ import MorningCallSubscriptionForm from "../components/forms/MorningCallSubscrip
 import EditIcon from "@mui/icons-material/Edit";
 import { User, ApiResponse } from "../types/formTypes";
 import { ToastContainer } from "react-toastify";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
+import ConfirmationDialog from "../components/modalBox/ConfirmationDialog";
+import PaginationControls from "../components/pagination/PaginationControls";
 
 const MorningCallUserTable = () => {
   const [open, setOpen] = useState(false);
@@ -17,6 +22,11 @@ const MorningCallUserTable = () => {
   const [totalPages, setTotalPages] = useState(1);
   const pageSize = 10;
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedStatusUser, setSelectedStatusUser] = useState<User | null>(
+    null
+  );
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -26,7 +36,6 @@ const MorningCallUserTable = () => {
             params: { page, pageSize },
           }
         );
-        // setUsers(response.data.transactions);
         setUsers(
           response.data.transactions.map((user) => ({
             ...user,
@@ -50,6 +59,34 @@ const MorningCallUserTable = () => {
   const handleEdit = (user: User) => {
     setSelectedUser(user);
     setOpen(true);
+  };
+
+  const handleStatusChangeClick = (user: User) => {
+    setSelectedStatusUser(user);
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmStatusChange = async () => {
+    if (!selectedStatusUser) return;
+
+    try {
+      const newStatus =
+        selectedStatusUser.status === "active" ? "inactive" : "active";
+      await axiosInstance.put(
+        `${process.env.REACT_APP_MORNING_CALL_API_BASE_URL}/users/id/${selectedStatusUser.id}`,
+        {
+          ...selectedStatusUser,
+          status: newStatus,
+        }
+      );
+      toast.success(`Status changed to ${newStatus}`);
+      setNeedsRefresh(true);
+    } catch (error) {
+      toast.error("Failed to update status");
+    } finally {
+      setConfirmOpen(false);
+      setSelectedStatusUser(null);
+    }
   };
 
   const handleOpen = () => {
@@ -138,17 +175,16 @@ const MorningCallUserTable = () => {
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
+              {/* <TableRow sx={{ '& > *': { textAlign: 'center' } }}> */}
               <TableRow>
                 <TableCell>#</TableCell>
                 <TableCell>Name</TableCell>
                 <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>WhatsApp</TableCell>
                 <TableCell>Currency</TableCell>
                 <TableCell>Unit</TableCell>
                 <TableCell>Metal Type</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Actions</TableCell>
+                <TableCell align="center">Status</TableCell>
+                <TableCell align="center">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -157,19 +193,40 @@ const MorningCallUserTable = () => {
                   <TableCell>{(page - 1) * pageSize + index + 1}</TableCell>
                   <TableCell>{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
-                  <TableCell>{user.phone_no}</TableCell>
-                  <TableCell>{user.whatsapp_no}</TableCell>
                   <TableCell>{user.currency.join(", ")}</TableCell>
                   <TableCell>{user.unit.join(", ")}</TableCell>
                   <TableCell>{user.metal_type.join(", ")}</TableCell>
-                  <TableCell>{user.status}</TableCell>
                   <TableCell>
-                    <IconButton
-                      color="primary"
-                      onClick={() => handleEdit(user)}
+                    <Button
+                      variant="contained"
+                      color={user.status === "active" ? "success" : "error"}
+                      size="small"
+                      onClick={() => handleStatusChangeClick(user)}
+                      sx={{
+                        minWidth: 100,
+                        textTransform: "capitalize",
+                      }}
                     >
-                      <EditIcon />
-                    </IconButton>
+                      {user.status}
+                    </Button>
+                  </TableCell>
+                  <TableCell>
+                    <Box
+                      sx={{ display: "flex", gap: 1, justifyContent: "center" }}
+                    >
+                      <IconButton
+                        color="primary"
+                        onClick={() => handleEdit(user)}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton
+                        component={Link}
+                        to={`/user-management/${user.id}`}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                    </Box>
                   </TableCell>
                 </TableRow>
               ))}
@@ -177,26 +234,27 @@ const MorningCallUserTable = () => {
           </Table>
         </TableContainer>
 
-        {/* Pagination */}
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 2, gap: 2 }}>
-          <Button
-            variant="outlined"
-            disabled={page === 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            Previous
-          </Button>
-          <Typography sx={{ mx: 2 }}>
-            Page {page} of {totalPages}
-          </Typography>
-          <Button
-            variant="outlined"
-            disabled={page === totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          >
-            Next
-          </Button>
-        </Box>
+        <ConfirmationDialog
+          open={confirmOpen}
+          title="Confirm Status Change"
+          message={
+            selectedStatusUser
+              ? `Are you sure you want to change status for ${
+                  selectedStatusUser.name
+                } to ${
+                  selectedStatusUser.status === "active" ? "Inactive" : "Active"
+                }?`
+              : ""
+          }
+          onConfirm={handleConfirmStatusChange}
+          onCancel={() => setConfirmOpen(false)}
+        />
+
+        <PaginationControls
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       </Box>
     </div>
   );
