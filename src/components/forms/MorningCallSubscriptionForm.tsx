@@ -171,11 +171,6 @@ const MorningCallSubscriptionForm = ({
 
           toast.error(errorMsg);
           return;
-
-          // if (Object.keys(newErrors).length > 0) {
-          //   setFieldErrors(newErrors);
-          //   return;
-          // }
         }
 
         toast.error(data.detail || "Something went wrong. Please try again.");
