@@ -1,594 +1,820 @@
 import React, { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
-import { Container, Typography, Paper, Box } from "@mui/material";
+import { Container, Typography, Paper, Box, Button, Skeleton } from "@mui/material";
+import axiosInstance from "../api/axiosInstance";
+import axios from "axios";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
-// Register chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
+
+interface RawDataPoint {
+  Timestamp: string;
+  "Bid Open": number;
+  "Bid High": number;
+  "Bid Low": number;
+  "Bid Close": number;
+}
 
 interface DataPoint {
   timestamp: string;
-  BidOpen: number;
-  BidHigh: number;
-  BidLow: number;
-  BidClose: number;
+  bidOpen: number;
+  bidHigh: number;
+  bidLow: number;
+  bidClose: number;
 }
 
-interface DataSet {
-  type: string;
-  metal: string;
-  data: DataPoint[];
+interface RawMetalData {
+  daily: RawDataPoint[];
+  weekly: RawDataPoint[];
+  monthly: RawDataPoint[];
+  quarterly: RawDataPoint[];
 }
+
+interface MetalData {
+  daily: DataPoint[];
+  weekly: DataPoint[];
+  monthly: DataPoint[];
+  quarterly: DataPoint[];
+}
+
+interface RawApiResponse {
+  gold: RawMetalData;
+  silver: RawMetalData;
+  platinum: RawMetalData;
+  gold_silver_ratio: RawMetalData;
+}
+
+interface ApiResponse {
+  gold: MetalData;
+  silver: MetalData;
+  platinum: MetalData;
+  gold_silver_ratio: MetalData;
+}
+
+function transformDataPoint(raw: RawDataPoint): DataPoint {
+  return {
+    timestamp: raw.Timestamp,
+    bidOpen: raw["Bid Open"],
+    bidHigh: raw["Bid High"],
+    bidLow: raw["Bid Low"],
+    bidClose: raw["Bid Close"]
+  };
+}
+
+function transformMetalData(raw: RawMetalData): MetalData {
+  return {
+    daily: raw.daily.map(transformDataPoint),
+    weekly: raw.weekly.map(transformDataPoint),
+    monthly: raw.monthly.map(transformDataPoint),
+    quarterly: raw.quarterly.map(transformDataPoint)
+  };
+}
+
+function transformApiResponse(raw: RawApiResponse): ApiResponse {
+  return {
+    gold: transformMetalData(raw.gold),
+    silver: transformMetalData(raw.silver),
+    platinum: transformMetalData(raw.platinum),
+    gold_silver_ratio: transformMetalData(raw.gold_silver_ratio),
+  };
+}
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  
+  if (isNaN(date.getTime())) {
+    return "Invalid Date";
+  }
+  
+  return date.toISOString().split('T')[0];
+};
 
 const Dashboard: React.FC = () => {
+  const [dataList, setDataList] = useState<ApiResponse>();
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axios.get<RawApiResponse>(
+          "https://gpcintegral.southeastasia.cloudapp.azure.com/livechart/data/archived_data"
+        );
+
+        const rawData = response.data;
+        const transformedData = transformApiResponse(rawData);
+
+        setDataList(transformedData);
+
+        setLoading(false);
+
+        return transformedData;
+      } catch (error) {
+        console.error("Failed to fetch metal data:", error);
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   const [goldChartData, setGoldChartData] = useState<any>(null);
-
-  const goldData: DataSet[] = [
-    {
-      type: "Daily Data",
-      metal: "Gold",
-      data: [
-        {
-          "timestamp": "2025-05-02 00:00:00",
-          "BidOpen": 3238.48,
-          "BidHigh": 3244.21,
-          "BidLow": 3227.36,
-          "BidClose": 3231.07
-        },
-        {
-          "timestamp": "2025-05-01 00:00:00",
-          "BidOpen": 3271.23,
-          "BidHigh": 3276.22,
-          "BidLow": 3201.8,
-          "BidClose": 3237.23
-        },
-        {
-          "timestamp": "2025-04-30 00:00:00",
-          "BidOpen": 3316.11,
-          "BidHigh": 3327.89,
-          "BidLow": 3267.1,
-          "BidClose": 3272.76
-        },
-        {
-          "timestamp": "2025-04-29 00:00:00",
-          "BidOpen": 3336.56,
-          "BidHigh": 3339.92,
-          "BidLow": 3299.64,
-          "BidClose": 3316.88
-        },
-        {
-          "timestamp": "2025-04-28 00:00:00",
-          "BidOpen": 3303.09,
-          "BidHigh": 3352.87,
-          "BidLow": 3267.88,
-          "BidClose": 3337.36
-        },
-        {
-          "timestamp": "2025-04-27 00:00:00",
-          "BidOpen": 3323.34,
-          "BidHigh": 3336.29,
-          "BidLow": 3298.58,
-          "BidClose": 3302.64
-        },
-        {
-          "timestamp": "2025-04-25 00:00:00",
-          "BidOpen": 3348.28,
-          "BidHigh": 3362.94,
-          "BidLow": 3264.99,
-          "BidClose": 3318.43
-        },
-        {
-          "timestamp": "2025-04-24 00:00:00",
-          "BidOpen": 3315.61,
-          "BidHigh": 3370.9,
-          "BidLow": 3306.72,
-          "BidClose": 3348.87
-        },
-        {
-          "timestamp": "2025-04-23 00:00:00",
-          "BidOpen": 3336.97,
-          "BidHigh": 3386.55,
-          "BidLow": 3260,
-          "BidClose": 3316.31
-        },
-        {
-          "timestamp": "2025-04-22 00:00:00",
-          "BidOpen": 3433.58,
-          "BidHigh": 3499.9,
-          "BidLow": 3311.73,
-          "BidClose": 3336.78
-        },
-        {
-          "timestamp": "2025-04-21 00:00:00",
-          "BidOpen": 3348.35,
-          "BidHigh": 3444.34,
-          "BidLow": 3347.73,
-          "BidClose": 3434.23
-        },
-        {
-          "timestamp": "2025-04-20 00:00:00",
-          "BidOpen": 3334.11,
-          "BidHigh": 3352.52,
-          "BidLow": 3330.75,
-          "BidClose": 3348.14
-        },
-        {
-          "timestamp": "2025-04-17 00:00:00",
-          "BidOpen": 3350.11,
-          "BidHigh": 3356.2,
-          "BidLow": 3283.88,
-          "BidClose": 3326.07
-        },
-        {
-          "timestamp": "2025-04-16 00:00:00",
-          "BidOpen": 3253.96,
-          "BidHigh": 3357.7,
-          "BidLow": 3253.15,
-          "BidClose": 3350.03
-        },
-        {
-          "timestamp": "2025-04-15 00:00:00",
-          "BidOpen": 3211.48,
-          "BidHigh": 3251.64,
-          "BidLow": 3209.86,
-          "BidClose": 3251.62
-        }
-      ],
-    },
-    {
-      type: "Weekly Data",
-      metal: "Gold",
-      data: [
-        {
-          "timestamp": "2025-05-02 00:00:00",
-          "BidOpen": 3323.34,
-          "BidHigh": 3352.87,
-          "BidLow": 3201.8,
-          "BidClose": 3231.07
-        },
-        {
-          "timestamp": "2025-04-25 00:00:00",
-          "BidOpen": 3334.11,
-          "BidHigh": 3499.9,
-          "BidLow": 3260,
-          "BidClose": 3318.43
-        },
-        {
-          "timestamp": "2025-04-18 00:00:00",
-          "BidOpen": 3227.86,
-          "BidHigh": 3357.7,
-          "BidLow": 3193.49,
-          "BidClose": 3326.07
-        },
-        {
-          "timestamp": "2025-04-11 00:00:00",
-          "BidOpen": 3007.23,
-          "BidHigh": 3245.41,
-          "BidLow": 2956.35,
-          "BidClose": 3236.97
-        },
-        {
-          "timestamp": "2025-04-04 00:00:00",
-          "BidOpen": 3090.63,
-          "BidHigh": 3167.59,
-          "BidLow": 3015.87,
-          "BidClose": 3036.92
-        },
-        {
-          "timestamp": "2025-03-28 00:00:00",
-          "BidOpen": 3020.14,
-          "BidHigh": 3086.81,
-          "BidLow": 3002.45,
-          "BidClose": 3084.37
-        },
-        {
-          "timestamp": "2025-03-21 00:00:00",
-          "BidOpen": 2984.11,
-          "BidHigh": 3056.06,
-          "BidLow": 2982.2,
-          "BidClose": 3022.91
-        },
-        {
-          "timestamp": "2025-03-14 00:00:00",
-          "BidOpen": 2910.82,
-          "BidHigh": 3004.81,
-          "BidLow": 2880.06,
-          "BidClose": 2988.09
-        },
-        {
-          "timestamp": "2025-03-07 00:00:00",
-          "BidOpen": 2854.12,
-          "BidHigh": 2930.3,
-          "BidLow": 2853.96,
-          "BidClose": 2912.2
-        },
-        {
-          "timestamp": "2025-02-28 00:00:00",
-          "BidOpen": 2934.67,
-          "BidHigh": 2956.19,
-          "BidLow": 2832.67,
-          "BidClose": 2858.98
-        },
-        {
-          "timestamp": "2025-02-21 00:00:00",
-          "BidOpen": 2880.85,
-          "BidHigh": 2954.89,
-          "BidLow": 2878.71,
-          "BidClose": 2935.57
-        },
-        {
-          "timestamp": "2025-02-14 00:00:00",
-          "BidOpen": 2856.91,
-          "BidHigh": 2942.78,
-          "BidLow": 2853.03,
-          "BidClose": 2882.78
-        },
-        {
-          "timestamp": "2025-02-07 00:00:00",
-          "BidOpen": 2800.21,
-          "BidHigh": 2886.75,
-          "BidLow": 2772.02,
-          "BidClose": 2861.14
-        },
-        {
-          "timestamp": "2025-01-31 00:00:00",
-          "BidOpen": 2766.34,
-          "BidHigh": 2817.11,
-          "BidLow": 2730.42,
-          "BidClose": 2800.09
-        },
-        {
-          "timestamp": "2025-01-24 00:00:00",
-          "BidOpen": 2697.32,
-          "BidHigh": 2785.92,
-          "BidLow": 2689.27,
-          "BidClose": 2771.5
-        }
-      ],
-    },
-  ];
-
   const [silverChartData, setSilverChartData] = useState<any>(null);
+  const [platinumChart, setPlatinumChart] = useState<any>(null);
+  const [goldSilverRatioChart, setGoldSilverRatioChart] = useState<any>(null);
 
-  const silverData: DataSet[] = [
-    {
-      type: "Daily Data",
-      metal: "Silver",
-      data: [
+  useEffect(() => {
+    if (dataList) {
+      const data = dataList.gold;
+
+      const labels = data.daily.map((item) => formatDate(item.timestamp));
+
+      const datasets = [
         {
-          "timestamp": "2025-05-02 00:00:00",
-          "BidOpen": 32.437,
-          "BidHigh": 32.519,
-          "BidLow": 32.409,
-          "BidClose": 32.458
+          type: "Daily Data",
+          data: data.daily,
+          color: "#E1C16B",
         },
         {
-          "timestamp": "2025-05-01 00:00:00",
-          "BidOpen": 32.595,
-          "BidHigh": 32.668,
-          "BidLow": 31.666,
-          "BidClose": 32.434
+          type: "Weekly Data",
+          data: data.weekly,
+          color: "#FFD700",
         },
         {
-          "timestamp": "2025-04-30 00:00:00",
-          "BidOpen": 32.918,
-          "BidHigh": 33.108,
-          "BidLow": 32.179,
-          "BidClose": 32.615
+          type: "Monthly Data",
+          data: data.monthly,
+          color: "#DAA520",
         },
         {
-          "timestamp": "2025-04-29 00:00:00",
-          "BidOpen": 33.099,
-          "BidHigh": 33.529,
-          "BidLow": 32.796,
-          "BidClose": 32.926
+          type: "Quarterly Data",
+          data: data.quarterly,
+          color: "#B8860B",
         },
-        {
-          "timestamp": "2025-04-28 00:00:00",
-          "BidOpen": 32.899,
-          "BidHigh": 33.19,
-          "BidLow": 32.649,
-          "BidClose": 33.111
-        },
-        {
-          "timestamp": "2025-04-27 00:00:00",
-          "BidOpen": 33.067,
-          "BidHigh": 33.136,
-          "BidLow": 32.886,
-          "BidClose": 32.893
-        },
-        {
-          "timestamp": "2025-04-25 00:00:00",
-          "BidOpen": 33.603,
-          "BidHigh": 33.668,
-          "BidLow": 32.771,
-          "BidClose": 33.079
-        },
-        {
-          "timestamp": "2025-04-24 00:00:00",
-          "BidOpen": 33.604,
-          "BidHigh": 33.686,
-          "BidLow": 33.165,
-          "BidClose": 33.607
-        },
-        {
-          "timestamp": "2025-04-23 00:00:00",
-          "BidOpen": 32.525,
-          "BidHigh": 33.67,
-          "BidLow": 32.501,
-          "BidClose": 33.619
-        },
-        {
-          "timestamp": "2025-04-22 00:00:00",
-          "BidOpen": 32.725,
-          "BidHigh": 33.141,
-          "BidLow": 32.087,
-          "BidClose": 32.492
-        },
-        {
-          "timestamp": "2025-04-21 00:00:00",
-          "BidOpen": 32.55,
-          "BidHigh": 33.05,
-          "BidLow": 32.48,
-          "BidClose": 32.721
-        },
-        {
-          "timestamp": "2025-04-20 00:00:00",
-          "BidOpen": 32.455,
-          "BidHigh": 32.564,
-          "BidLow": 32.452,
-          "BidClose": 32.559
-        },
-        {
-          "timestamp": "2025-04-17 00:00:00",
-          "BidOpen": 32.807,
-          "BidHigh": 32.929,
-          "BidLow": 32.077,
-          "BidClose": 32.52
-        },
-        {
-          "timestamp": "2025-04-16 00:00:00",
-          "BidOpen": 32.392,
-          "BidHigh": 33.112,
-          "BidLow": 32.274,
-          "BidClose": 32.819
-        },
-        {
-          "timestamp": "2025-04-15 00:00:00",
-          "BidOpen": 32.276,
-          "BidHigh": 32.41,
-          "BidLow": 32.087,
-          "BidClose": 32.39
-        }
-      ]      
-    },
-    {
-      type: "Weekly Data",
-      metal: "Sliver",
-      data: [
-        {
-          "timestamp": "2025-05-02 00:00:00",
-          "BidOpen": 33.067,
-          "BidHigh": 33.529,
-          "BidLow": 31.666,
-          "BidClose": 32.458
-        },
-        {
-          "timestamp": "2025-04-25 00:00:00",
-          "BidOpen": 32.455,
-          "BidHigh": 33.686,
-          "BidLow": 32.087,
-          "BidClose": 33.079
-        },
-        {
-          "timestamp": "2025-04-18 00:00:00",
-          "BidOpen": 32.336,
-          "BidHigh": 33.112,
-          "BidLow": 31.73,
-          "BidClose": 32.52
-        },
-        {
-          "timestamp": "2025-04-11 00:00:00",
-          "BidOpen": 28.835,
-          "BidHigh": 32.287,
-          "BidLow": 28.293,
-          "BidClose": 32.272
-        },
-        {
-          "timestamp": "2025-04-04 00:00:00",
-          "BidOpen": 34.131,
-          "BidHigh": 34.47,
-          "BidLow": 29.18,
-          "BidClose": 29.551
-        },
-        {
-          "timestamp": "2025-03-28 00:00:00",
-          "BidOpen": 32.921,
-          "BidHigh": 34.575,
-          "BidLow": 32.889,
-          "BidClose": 34.108
-        },
-        {
-          "timestamp": "2025-03-21 00:00:00",
-          "BidOpen": 33.83,
-          "BidHigh": 34.227,
-          "BidLow": 32.659,
-          "BidClose": 33
-        },
-        {
-          "timestamp": "2025-03-14 00:00:00",
-          "BidOpen": 32.498,
-          "BidHigh": 34.082,
-          "BidLow": 31.802,
-          "BidClose": 33.753
-        },
-        {
-          "timestamp": "2025-03-07 00:00:00",
-          "BidOpen": 31.026,
-          "BidHigh": 32.7595,
-          "BidLow": 31.026,
-          "BidClose": 32.525
-        },
-        {
-          "timestamp": "2025-02-28 00:00:00",
-          "BidOpen": 32.444,
-          "BidHigh": 32.752,
-          "BidLow": 30.811,
-          "BidClose": 31.159
-        },
-        {
-          "timestamp": "2025-02-21 00:00:00",
-          "BidOpen": 32.147,
-          "BidHigh": 33.201,
-          "BidLow": 31.907,
-          "BidClose": 32.469
-        },
-        {
-          "timestamp": "2025-02-14 00:00:00",
-          "BidOpen": 31.678,
-          "BidHigh": 33.394,
-          "BidLow": 31.245,
-          "BidClose": 32.14
-        },
-        {
-          "timestamp": "2025-02-07 00:00:00",
-          "BidOpen": 31.408,
-          "BidHigh": 32.639,
-          "BidLow": 30.678,
-          "BidClose": 31.796
-        },
-        {
-          "timestamp": "2025-01-31 00:00:00",
-          "BidOpen": 30.466,
-          "BidHigh": 31.722,
-          "BidLow": 29.691,
-          "BidClose": 31.308
-        },
-        {
-          "timestamp": "2025-01-24 00:00:00",
-          "BidOpen": 30.293,
-          "BidHigh": 31.017,
-          "BidLow": 29.99,
-          "BidClose": 30.612
-        }
-      ]      
+      ].map((group) => ({
+        label: `Gold - ${group.type}`,
+        data: group.data.map((item) => item.bidClose),
+        fill: false,
+        borderColor: group.color,
+        tension: 0.1,
+      }));
+
+      setGoldChartData({
+        labels: labels,
+        datasets: datasets,
+      });
     }
-  ];
+  }, [dataList]);
 
   useEffect(() => {
-    const labels = goldData[0].data.map((item) => item.timestamp);
-    const datasets = goldData.map((dataset) => ({
-      label: `${dataset.metal} - ${dataset.type}`,
-      data: dataset.data.map((item) => item.BidClose),
-      fill: false,
-      borderColor: "#B8860B",
-      tension: 0.1,
-    }));
+    if (dataList) {
+      const data = dataList.silver;
 
-    setGoldChartData({
-      labels: labels,
-      datasets: datasets,
-    });
-  }, []);
+      const labels = data.daily.map((item) => formatDate(item.timestamp));
+
+      const datasets = [
+        {
+          type: "Daily Data",
+          data: data.daily,
+          color: "#D3D3D3",
+        },
+        {
+          type: "Weekly Data",
+          data: data.weekly,
+          color: "#C0C0C0",
+        },
+        {
+          type: "Monthly Data",
+          data: data.monthly,
+          color: "#A9A9A9",
+        },
+        {
+          type: "Quarterly Data",
+          data: data.quarterly,
+          color: "#808080",
+        },
+      ].map((group) => ({
+        label: `Silver - ${group.type}`,
+        data: group.data.map((item) => item.bidClose),
+        fill: false,
+        borderColor: group.color,
+        tension: 0.1,
+      }));
+
+      setSilverChartData({
+        labels: labels,
+        datasets: datasets,
+      });
+    }
+  }, [dataList]);
 
   useEffect(() => {
-    const labels = silverData[0].data.map((item) => item.timestamp);
-    const datasets = silverData.map((dataset) => ({
-      label: `${dataset.metal} - ${dataset.type}`,
-      data: dataset.data.map((item) => item.BidClose),
-      fill: false,
-      borderColor: "#C0C0C0",
-      tension: 0.1,
-    }));
+    if (dataList) {
+      const data = dataList.platinum;
 
-    setSilverChartData({
-      labels: labels,
-      datasets: datasets,
-    });
-  }, []);
+      const labels = data.daily.map((item) => formatDate(item.timestamp));
+
+      const datasets = [
+        {
+          type: "Daily Data",
+          data: data.daily,
+          color: "#D1D1D1",
+        },
+        {
+          type: "Weekly Data",
+          data: data.weekly,
+          color: "#B0B0B0",
+        },
+        {
+          type: "Monthly Data",
+          data: data.monthly,
+          color: "#8C8C8C",
+        },
+        {
+          type: "Quarterly Data",
+          data: data.quarterly,
+          color: "#6B6B6B",
+        },
+      ].map((group) => ({
+        label: `Platinum - ${group.type}`,
+        data: group.data.map((item) => item.bidClose),
+        fill: false,
+        borderColor: group.color,
+        tension: 0.1,
+      }));
+
+      setPlatinumChart({
+        labels: labels,
+        datasets: datasets,
+      });
+    }
+  }, [dataList]);
+
+  useEffect(() => {
+    if (dataList) {
+      const data = dataList.gold_silver_ratio;
+
+      const labels = data.daily.map((item) => formatDate(item.timestamp));
+
+      const datasets = [
+        {
+          type: "Daily Data",
+          data: data.daily,
+          color: "#E5C08A",
+        },
+        {
+          type: "Weekly Data",
+          data: data.weekly,
+          color: "#B8860B",
+        },
+        {
+          type: "Monthly Data",
+          data: data.monthly,
+          color: "#C0C0C0",
+        },
+        {
+          type: "Quarterly Data",
+          data: data.quarterly,
+          color: "#6A4D1D",
+        },
+      ].map((group) => ({
+        label: `Gold Silver Ratio - ${group.type}`,
+        data: group.data.map((item) => item.bidClose),
+        fill: false,
+        borderColor: group.color,
+        tension: 0.1,
+      }));
+
+      setGoldSilverRatioChart({
+        labels: labels,
+        datasets: datasets,
+      });
+    }
+  }, [dataList]);
+
+  const downloadExcelFile = () => {
+    try {
+      if (!dataList) {
+        console.warn("No data to export.");
+        return;
+      }
+
+      const data = dataList;
+      const rows: any[] = [];
+
+      const processMetal = (metalName: string, timeframes: any) => {
+        Object.entries(timeframes).forEach(([timeframe, values]: [string, any]) => {
+          // values.forEach((entry: any) => {
+          //   rows.push({
+          //     Metal: metalName,
+          //   });
+          // });
+        });
+      };
+
+      Object.entries(data).forEach(([metal, timeframes]) => {
+        processMetal(metal, timeframes);
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+
+      // Add title
+      XLSX.utils.sheet_add_aoa(worksheet, [["Daily Data - Gold"]], { origin: "A1" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Weekly Data - Gold"]], { origin: "A21" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Monthly Data - Gold"]], { origin: "A41" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Quarterly Data - Gold"]], { origin: "A61" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, [["Daily Data - Silver"]], { origin: "H1" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Weekly Data - Silver"]], { origin: "H21" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Monthly Data - Silver"]], { origin: "H41" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Quarterly Data - Silver"]], { origin: "H61" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, [["Daily Data - Gold Silver Ratio"]], { origin: "O1" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Weekly Data - Gold Silver Ratio"]], { origin: "O21" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Monthly Data - Gold Silver Ratio"]], { origin: "O41" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Quarterly Data - Gold Silver Ratio"]], { origin: "O61" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, [["Daily Data - Platinum"]], { origin: "V1" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Weekly Data - Platinum"]], { origin: "V21" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Monthly Data - Platinum"]], { origin: "V41" });
+      XLSX.utils.sheet_add_aoa(worksheet, [["Quarterly Data - Platinum"]], { origin: "V61" });
+
+      // Add column headers (Timestamp, Bid Open, Bid High, Bid Low, Bid Close) from A2 to E2
+      const headers = [["Timestamp", "Bid Open", "Bid High", "Bid Low", "Bid Close"]];
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "A2" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "A22" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "A42" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "A62" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "H2" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "H22" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "H42" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "H62" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "O2" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "O22" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "O42" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "O62" });
+
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "V2" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "V22" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "V42" });
+      XLSX.utils.sheet_add_aoa(worksheet, headers, { origin: "V62" });
+
+      // Apply bold and border to header row
+      const range = ["A2", "B2", "C2", "D2", "E2"];
+      range.forEach(cell => {
+        if (!worksheet[cell]) worksheet[cell] = {};
+        worksheet[cell].s = {
+          font: { bold: true },
+          border: {
+            top: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } },
+          },
+        };
+      });
+
+      // Add gold data rows
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold.daily.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "A3" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold.weekly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "A23" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold.monthly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "A43" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold.quarterly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "A63" }
+      );
+
+      // Add silver data rows
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.silver.daily.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "H3" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.silver.weekly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "H23" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.silver.monthly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "H43" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.silver.quarterly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "H63" }
+      );
+
+      // Add gold silver ratio data rows
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold_silver_ratio.daily.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "O3" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold_silver_ratio.weekly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "O23" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold_silver_ratio.monthly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "O43" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.gold_silver_ratio.quarterly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "O63" }
+      );
+
+      // Add platinum data rows
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.platinum.daily.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "V3" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.platinum.weekly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "V23" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.platinum.monthly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "V43" }
+      );
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        data.platinum.quarterly.map((row) => [
+          row.timestamp,
+          row.bidOpen,
+          row.bidHigh,
+          row.bidLow,
+          row.bidClose,
+        ]),
+        { origin: "V63" }
+      );
+
+      // Create and save the workbook
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Price Data");
+
+      const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+      const fileData = new Blob([excelBuffer], { type: "application/octet-stream" });
+      saveAs(fileData, "gold_silver_price_data.xlsx");
+
+    } catch (error) {
+      console.error("Failed to download:", error);
+    }
+  };
 
   return (
     <Container>
       <Paper sx={{ padding: 3 }}>
-        <Typography variant="h4" gutterBottom>
-          Metal Price Trends
-        </Typography>
+        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+          <Typography variant="h4" gutterBottom>
+            Metal Price Trends
+          </Typography>
+          <Button
+            sx={{
+              backgroundColor: "#B8860B",
+              color: "white",
+            }}
+            onClick={() => downloadExcelFile()}
+          >Download Excel File</Button>
+        </Box>
         {/* Gold Chart */}
         <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-          {goldChartData && (
-            <Line
-              data={goldChartData}
-              options={{
-                responsive: true,
-                plugins: {
-                  title: {
-                    display: true,
-                    text: "Metal Price Trends (Bid Close)",
-                  },
-                  tooltip: {
-                    mode: "index",
-                    intersect: false,
-                  },
-                },
-                scales: {
-                  x: {
+          {loading ? (
+            <ChartSkeleton />
+          ) : (
+            goldChartData && (
+              <Line
+                data={goldChartData}
+                options={{
+                  responsive: true,
+                  plugins: {
                     title: {
                       display: true,
-                      text: "Timestamp",
+                      text: "Gold Price Trends (Bid Close)",
+                    },
+                    tooltip: {
+                      mode: "index",
+                      intersect: false,
                     },
                   },
-                  y: {
-                    title: {
-                      display: true,
-                      text: "Bid Close Price",
+                  scales: {
+                    x: {
+                      title: {
+                        display: true,
+                        text: "Timestamp",
+                      },
+                      ticks: {
+                        maxRotation: 90,
+                        minRotation: 90,
+                      },
                     },
-                    beginAtZero: false,
+                    y: {
+                      title: {
+                        display: true,
+                        text: "Bid Close Price",
+                      },
+                      beginAtZero: false,
+                    },
                   },
-                },
-              }}
-            />
+                }}
+              />
+            )
           )}
         </Box>
 
         {/* Silver Chart */}
         <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-          {silverChartData && (
-            <Line
-              data={silverChartData}
-              options={{
-                responsive: true,
-                plugins: {
-                  title: {
-                    display: true,
-                    text: "Metal Price Trends (Bid Close)",
-                  },
-                  tooltip: {
-                    mode: "index",
-                    intersect: false,
-                  },
-                },
-                scales: {
-                  x: {
+          {loading ? (
+            <ChartSkeleton />
+          ) : (
+            silverChartData && (
+              <Line
+                data={silverChartData}
+                options={{
+                  responsive: true,
+                  plugins: {
                     title: {
                       display: true,
-                      text: "Timestamp",
+                      text: "Silver Price Trends (Bid Close)",
+                    },
+                    tooltip: {
+                      mode: "index",
+                      intersect: false,
                     },
                   },
-                  y: {
+                  scales: {
+                    x: {
+                      title: {
+                        display: true,
+                        text: "Timestamp",
+                      },
+                      ticks: {
+                        maxRotation: 90,
+                        minRotation: 90,
+                      },
+                    },
+                    y: {
+                      title: {
+                        display: true,
+                        text: "Bid Close Price",
+                      },
+                      beginAtZero: false,
+                    },
+                  },
+                }}
+              />
+            )
+          )}
+        </Box>
+
+        {/* Gold Silver Ratio Chart */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+          {loading ? (
+            <ChartSkeleton />
+          ) : (
+            goldSilverRatioChart && (
+              <Line
+                data={goldSilverRatioChart}
+                options={{
+                  responsive: true,
+                  plugins: {
                     title: {
                       display: true,
-                      text: "Bid Close Price",
+                      text: "Gold Silver Ratio Trends (Bid Close)",
                     },
-                    beginAtZero: false,
+                    tooltip: {
+                      mode: "index",
+                      intersect: false,
+                    },
                   },
-                },
-              }}
-            />
+                  scales: {
+                    x: {
+                      title: {
+                        display: true,
+                        text: "Timestamp",
+                      },
+                      ticks: {
+                        maxRotation: 90,
+                        minRotation: 90,
+                      },
+                    },
+                    y: {
+                      title: {
+                        display: true,
+                        text: "Bid Close Price",
+                      },
+                      beginAtZero: false,
+                    },
+                  },
+                }}
+              />
+            )
+          )}
+        </Box>
+
+        {/* Gold Chart */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+          {loading ? (
+            <ChartSkeleton />
+          ) : (
+            platinumChart && (
+              <Line
+                data={platinumChart}
+                options={{
+                  responsive: true,
+                  plugins: {
+                    title: {
+                      display: true,
+                      text: "Platinum Price Trends (Bid Close)",
+                    },
+                    tooltip: {
+                      mode: "index",
+                      intersect: false,
+                    },
+                  },
+                  scales: {
+                    x: {
+                      title: {
+                        display: true,
+                        text: "Timestamp",
+                      },
+                      ticks: {
+                        maxRotation: 90,
+                        minRotation: 90,
+                      },
+                    },
+                    y: {
+                      title: {
+                        display: true,
+                        text: "Bid Close Price",
+                      },
+                      beginAtZero: false,
+                    },
+                  },
+                }}
+              />
+            )
           )}
         </Box>
       </Paper>
-    </Container>
+    </Container >
   );
 };
+
+const ChartSkeleton = () => (
+  <Paper
+    elevation={2}
+    sx={{
+      height: 400,
+      padding: 3,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 2,
+    }}
+  >
+    <svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 600 300"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient id="shimmer" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#eeeeee" />
+          <stop offset="50%" stopColor="#dddddd" />
+          <stop offset="100%" stopColor="#eeeeee" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M 0 200 Q 100 150 200 180 T 400 120 T 600 170"
+        stroke="url(#shimmer)"
+        strokeWidth="3"
+        fill="none"
+      >
+        <animate
+          attributeName="stroke-dashoffset"
+          from="1000"
+          to="0"
+          dur="1.5s"
+          repeatCount="indefinite"
+        />
+      </path>
+    </svg>
+  </Paper>
+);
 
 export default Dashboard;
