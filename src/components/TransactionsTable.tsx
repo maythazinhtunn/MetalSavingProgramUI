@@ -1,91 +1,60 @@
 import { useEffect, useState } from "react";
-import {
-  Table, TableBody, TableCell, TableContainer, TableHead,
-  TableRow, Paper, CircularProgress, Typography, Button, Box
-} from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, IconButton, } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
-
-// Interfaces
-interface Transaction {
-  transaction_id: string;
-  trade_id: string;
-  timestamp: string;
-  gsc_id: string;
-  wallet_id: string;
-  dr_cr: "DR" | "CR";
-  amount: string;
-  ref: string;
-  created_at: string;
-  updated_at: string;
-}
-
+import { Transaction, ApiResponse, Wallet } from "../types/transaction";
+import PaginationControls from "../components/pagination/PaginationControls";
+import { Link } from "react-router-dom";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
-interface ApiResponse {
-  totalTransaction: number;
-  totalPages: number;
-  currentPage: number;
-  pageSize: number;
-  transactions: Transaction[];
-}
-
-interface Wallet {
-  wallet_id: string;
-  gsc_id: string;
-  wallet_name: string;
-  unit: string;
-  balance: string;
-  update_admin_id: string | null;
-  wallet_status: string;
-  kyc_status: string;
-  created_at: string;
-  updated_at: string;
-}
 
 const TransactionsTable = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [walletData, setWalletData] = useState<{ [walletId: string]: Wallet }>({});
+  const [walletData, setWalletData] = useState<{ [walletId: string]: Wallet }>( {} );
+  const [userData, setUserData] = useState<{ [gscId: string]: { username: string } }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize] = useState(10); // Or make it user-configurable
   const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 10;
 
   useEffect(() => {
-    fetchTransactions(page, pageSize);
-  }, [page, pageSize]);
+    const fetchTransactions = async () => {
+      try {
+        const response = await axiosInstance.get<ApiResponse>(
+          `${baseURL}/api/transactions/`,
+          {
+            params: { page, pageSize },
+          }
+        );
+        setTransactions(response.data.transactions);
+        setTotalPages(response.data.totalPages);
+        setLoading(false);
+      } catch (err) {
+        setError("Failed to fetch users");
+        setLoading(false);
+      }
+    };
 
-  const fetchTransactions = async (page: number, pageSize: number) => {
-    setLoading(true);
-    try {
-
-      const response = await axiosInstance.get<ApiResponse>(
-        `/api/transactions?page=${page}&pageSize=${pageSize}`
-      );
-
-      setTransactions(response.data.transactions);
-      setTotalPages(response.data.totalPages);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching transactions:", error);
-      setError("Failed to fetch transactions");
-      setLoading(false);
-    }
-  };
+    fetchTransactions();
+  }, [page]);
 
   useEffect(() => {
     if (transactions.length > 0) {
-      const uniqueWalletIds = Array.from(new Set(transactions.map(tx => tx.wallet_id)));
+      const uniqueWalletIds = Array.from(
+        new Set(transactions.map((tx) => tx.wallet_id))
+      );
       Promise.all(
-        uniqueWalletIds.map(walletId =>
-          axiosInstance.get<Wallet>(`${baseURL}/api/wallets/wallets/${walletId}`)
-            .then(response => ({ walletId, data: response.data }))
-            .catch(err => {
+        uniqueWalletIds.map((walletId) =>
+          axiosInstance
+            .get<Wallet>(`${baseURL}/api/wallets/wallets/${walletId}`)
+            .then((response) => ({ walletId, data: response.data }))
+            .catch((err) => {
               console.error(`Error fetching wallet ${walletId}:`, err);
               return { walletId, data: null };
             })
         )
-      ).then(results => {
+      ).then((results) => {
         const dataMap: { [walletId: string]: Wallet } = {};
         results.forEach(({ walletId, data }) => {
           if (data) {
@@ -94,6 +63,20 @@ const TransactionsTable = () => {
         });
         setWalletData(dataMap);
       });
+      // fetch users
+     const uniqueGscIds = Array.from(new Set(transactions.map(tx => tx.gsc_id)));
+     Promise.all(
+       uniqueGscIds.map(id =>
+         axiosInstance
+           .get<{ username: string }>(`${baseURL}/api/user/${id}`)
+           .then(res => ({ id, data: res.data }))
+           .catch(() => ({ id, data: null }))
+       )
+     ).then(users => {
+       const uMap: { [key: string]: { username: string } } = {};
+       users.forEach(({ id, data }) => { if (data) uMap[id] = data; });
+       setUserData(uMap);
+     });
     }
   }, [transactions]);
 
@@ -106,19 +89,21 @@ const TransactionsTable = () => {
         <Table>
           <TableHead>
             <TableRow>
-              {/* <TableCell>Transaction ID</TableCell> */}
-              {/* <TableCell>Trade ID</TableCell> */}
               <TableCell>Trade Date</TableCell>
-              <TableCell>GSC ID</TableCell>
-              <TableCell>Wallet ID</TableCell>
+              {/* <TableCell>GSC ID</TableCell> */}
+              <TableCell>User Name</TableCell>
+              {/* <TableCell>Wallet ID</TableCell> */}
+              <TableCell>Unit</TableCell>
               <TableCell>DR/CR</TableCell>
               <TableCell>Amount</TableCell>
               <TableCell>Reference</TableCell>
+              <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {transactions.map((transaction) => {
               const wallet = walletData[transaction.wallet_id];
+             const unit = wallet?.unit || "";
               let displayAmount = transaction.amount;
               if (wallet && ["XAU", "XAG", "XPT"].includes(wallet.unit)) {
                 const oz = parseFloat(transaction.amount);
@@ -127,14 +112,28 @@ const TransactionsTable = () => {
               }
               return (
                 <TableRow key={transaction.transaction_id}>
-                  {/* <TableCell>{transaction.transaction_id}</TableCell> */}
-                  {/* <TableCell>{transaction.trade_id}</TableCell> */}
-                  <TableCell>{new Date(transaction.timestamp).toLocaleDateString()}</TableCell>
-                  <TableCell>{transaction.gsc_id}</TableCell>
-                  <TableCell>{transaction.wallet_id}</TableCell>
+                  <TableCell>
+                    {new Date(transaction.timestamp).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>{userData[transaction.gsc_id]?.username || transaction.gsc_id}</TableCell>
+                  {/* <TableCell>{transaction.gsc_id}</TableCell> */}
+                  {/* <TableCell>{transaction.wallet_id}</TableCell> */}
+                  <TableCell>{unit}</TableCell>
                   <TableCell>{transaction.dr_cr}</TableCell>
                   <TableCell>{displayAmount}</TableCell>
                   <TableCell>{transaction.ref}</TableCell>
+                  <TableCell>
+                    <Box
+                      sx={{ display: "flex", gap: 1, justifyContent: "center" }}
+                    >
+                      <IconButton
+                        component={Link}
+                        to={`/transactions/${transaction.transaction_id}`}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                    </Box>
+                  </TableCell>
                 </TableRow>
               );
             })}
@@ -142,24 +141,11 @@ const TransactionsTable = () => {
         </Table>
       </TableContainer>
 
-      {/* Pagination controls */}
-      <Box display="flex" justifyContent="center" mt={2} gap={2}>
-        <Button
-          variant="contained"
-          disabled={page === 1}
-          onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-        >
-          Previous
-        </Button>
-        <Typography>Page {page} of {totalPages}</Typography>
-        <Button
-          variant="contained"
-          disabled={page === totalPages}
-          onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
-        >
-          Next
-        </Button>
-      </Box>
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </>
   );
 };

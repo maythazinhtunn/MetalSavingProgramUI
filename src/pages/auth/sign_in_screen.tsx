@@ -4,6 +4,19 @@ import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
+const inputStyle = {
+  '& label.Mui-focused': {
+      color: '#B8860B',
+  },
+  '& .MuiOutlinedInput-root': {
+      '&.Mui-focused fieldset': {
+          borderColor: '#B8860B',
+      },
+  },
+  '& input': {
+      caretColor: '#B8860B',
+  },
+};
 
 const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -29,7 +42,7 @@ const LoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axiosInstance.post(`${baseURL}/api/auth/login`, {
+      const response = await axiosInstance.post(`${baseURL}/api/auth/admin/login`, {
         email,
         password,
       });
@@ -76,6 +89,7 @@ const LoginScreen: React.FC = () => {
         }}
         margin="normal"
         required
+        sx={inputStyle}
       />
 
       <TextField
@@ -89,6 +103,7 @@ const LoginScreen: React.FC = () => {
         }}
         margin="normal"
         required
+        sx={inputStyle}
       />
 
       {error && (
@@ -100,32 +115,26 @@ const LoginScreen: React.FC = () => {
       <Box sx={{ mt: 3 }}>
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <CircularProgress color="warning" />
+            <CircularProgress sx={{ color: "#B8860B" }} />
           </Box>
         ) : (
-          <Button 
-            fullWidth 
-            type="submit"
-            variant="contained" 
-            color="warning" 
-            disabled={loading}
-          >
+          <Button fullWidth variant="contained" sx={{ backgroundColor: "#B8860B" }} onClick={handleLogin}>
             Sign In
           </Button>
         )}
       </Box>
 
-      <Box sx={{ mt: 2, textAlign: "center" }}>
+      {/* <Box sx={{ mt: 2, textAlign: "center" }}>
         <Typography variant="body2">
           Don't have an account?{" "}
           <span
-            style={{ color: "#DAA520", cursor: "pointer" }}
+            style={{ color: "#B8860B", cursor: "pointer" }}
             onClick={() => navigate("/sign-up")}
           >
             Sign Up
           </span>
         </Typography>
-      </Box>
+      </Box> */}
     </Box>
   );
 };

@@ -94,32 +94,41 @@ const MetalTable = () => {
   };
   
 
+  // const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  //   const pairId = event.target.value as number;
+  //   setAddFormData((prev) => ({
+  //     ...prev,
+  //     pairId,
+  //   }));
+
+  //   const selectedPair = metalPairs.find((pair) => pair.id === pairId);
+  //   if (selectedPair && selectedPair.price !== "-") {
+  //     const priceParts = selectedPair.price.split("/");
+  //     const bidPrice = priceParts[0];
+  //     const askPrice = priceParts[1].split(" ")[0];
+  //     setAddFormData({
+  //       pairId: selectedPair.id,
+  //       bidPrice,
+  //       askPrice,
+  //     });
+  //   } else {
+  //     setAddFormData({
+  //       pairId: selectedPair?.id || 0,
+  //       bidPrice: "",
+  //       askPrice: "",
+  //     });
+  //   }
+  // };
+
   const handleAddFormPairChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const pairId = event.target.value as number;
-    setAddFormData((prev) => ({
-      ...prev,
+    setAddFormData({
       pairId,
-    }));
-
-    const selectedPair = metalPairs.find((pair) => pair.id === pairId);
-    if (selectedPair && selectedPair.price !== "-") {
-      const priceParts = selectedPair.price.split("/");
-      const bidPrice = priceParts[0];
-      const askPrice = priceParts[1].split(" ")[0];
-      setAddFormData({
-        pairId: selectedPair.id,
-        bidPrice,
-        askPrice,
-      });
-    } else {
-      setAddFormData({
-        pairId: selectedPair?.id || 0,
-        bidPrice: "",
-        askPrice: "",
-      });
-    }
+      bidPrice: "", // <-- Always empty
+      askPrice: "", // <-- Always empty
+    });
   };
-
+  
   const handleAddFormInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     field: keyof typeof addFormData
@@ -137,8 +146,9 @@ const MetalTable = () => {
     const selectedPair = metalPairs.find((pair) => pair.id === pairId);
     if (!selectedPair) return;
 
-    const [asset_from, asset_to] = selectedPair.key.split("/");
-
+    // const [asset_from, asset_to] = selectedPair.key.split("/");
+    const asset_from = selectedPair.key.slice(0, 3);
+    const asset_to = selectedPair.key.slice(-3);
     const requestBody = {
       asset_from,
       asset_to,
@@ -190,7 +200,7 @@ const MetalTable = () => {
 
     try {
       const response = await axiosInstance.patch(
-        `${baseURL}/exchange-rates/${pairId}`,
+        `${baseURL}/api/exchange-rates/${pairId}`,
         requestBody
       );
       console.log("Price updated successfully:", response.data);

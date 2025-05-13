@@ -5,6 +5,7 @@ import {
   Button, Snackbar, Alert
 } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
+import AddAutosaveDialog from "./AddAutosaveDialog";
 interface AutoSaveItem {
   plan_id: string;
   plan_name: string;
@@ -23,9 +24,36 @@ interface AutoSaveItem {
   source_amount?: string;
 }
 
+interface User {
+  gsc_id: string;
+  username: string;
+  email: string;
+  phone_number: string;
+  first_name: string;
+  last_name: string;
+  profile_picture: string | null;
+  role: string;
+  status: string;
+  wallets: Wallet[];
+}
+
+interface Wallet {
+  wallet_id: string;
+  gsc_id: string;
+  wallet_name: string;
+  unit: string;
+  balance: string;
+  update_admin_id?: string;
+  wallet_status: string;
+  kyc_status: string;
+  created_at: string;
+  updated_at: string;
+}
+
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const AutoSaveTable = () => {
+  const [users, setUsers] = useState<User[]>([]);
   const [data, setData] = useState<AutoSaveItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -33,6 +61,8 @@ const AutoSaveTable = () => {
   const [snackbar, setSnackbar] = useState<{ open: boolean, message: string, severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
   });
+
+  const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -63,6 +93,24 @@ const AutoSaveTable = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
+
+        const filteredUsers = userResponse.data.user.filter(user => user.role !== 'admin');
+
+        setUsers(filteredUsers);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const handleSaveMetal = async () => {
     setActionLoading(true);
@@ -101,6 +149,13 @@ const AutoSaveTable = () => {
         <Button variant="contained" onClick={handleSaveMetal} disabled={actionLoading}>
           {actionLoading ? 'Processing...' : 'Trigger Metal Save'}
         </Button>
+        <Button
+          sx={{
+            backgroundColor: "#B8860B",
+            color: "white"
+          }}
+          onClick={() => setOpenAutosaveDialog(true)}
+        >Create Autosave</Button>
       </Box>
 
       {/* Table */}
@@ -136,6 +191,17 @@ const AutoSaveTable = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <AddAutosaveDialog
+        open={openAutosaveDialog}
+        onClose={() => setOpenAutosaveDialog(false)}
+        onCreate={() => {
+          console.log('Create Autosave');
+          setOpenAutosaveDialog(false);
+          fetchData();
+        }}
+        users={users}
+      />
 
       {/* Snackbar */}
       <Snackbar

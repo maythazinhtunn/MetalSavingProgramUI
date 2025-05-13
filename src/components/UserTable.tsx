@@ -18,10 +18,13 @@ import {
   Select,
   MenuItem,
   FormControl,
-  Divider
+  Divider,
+  Button
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import axiosInstance from '../api/axiosInstance';
+import AddUserDialog from './AddUserDialog';
+import { Delete, Edit } from '@mui/icons-material';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -30,12 +33,15 @@ const getInitials = (first: string, last: string, username: string) => {
 
 interface Wallet {
   wallet_id: string;
+  gsc_id: string;
   wallet_name: string;
   unit: string;
   balance: string;
+  update_admin_id?: string;
   wallet_status: string;
   kyc_status: string;
-  gsc_id?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface User {
@@ -119,13 +125,25 @@ const WalletCard = ({
 
 const UserTable = () => {
   const [users, setUsers] = useState<User[]>([]);
+  const [totalUsers, setTotalUsers] = useState(0);
   const [loading, setLoading] = useState<boolean>(true);
+  const [walletLoading, setWalletLoading] = useState<boolean>(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [wallets, setWallets] = useState<Wallet[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const handleUserClick = (user: User) => {
-    setSelectedUser(user);
-    setDrawerOpen(true);
+  const handleUserClick = async (user: User) => {
+    try {
+      setWalletLoading(true);
+      setSelectedUser(user);
+      setDrawerOpen(true);
+      const walletResponse = await axiosInstance.get<{ data: Wallet[] }>(`/api/wallets/user/${user.gsc_id}`);
+      setWallets(walletResponse.data.data);
+    } catch (error) {
+      console.error('Error fetching user wallets:', error);
+    } finally {
+      setWalletLoading(false);
+    }
   };
 
   const handleCloseDrawer = () => {
@@ -136,19 +154,15 @@ const UserTable = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const userResponse = await axiosInstance.get<{ user: User[] }>('/api/user');
-        const walletResponse = await axiosInstance.get<{ wallets: Wallet[] }>('/api/wallets');
+        const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
 
-        const usersWithWallets = userResponse.data.user.map((user) => {
-          const userWallets = walletResponse.data.wallets.filter(
-            (wallet) => wallet.gsc_id === user.gsc_id
-          );
-          return { ...user, wallets: userWallets };
-        });
-
-        setUsers(usersWithWallets);
+        // const filteredUsers = userResponse.data.user.filter(user => user.role !== "admin");
+        // setTotalUsers(userResponse.data.totalUser);
+        const filteredUsers = userResponse.data.user.filter(user => user.role === 'user').sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));;
+        setTotalUsers(filteredUsers.length);
+        setUsers(filteredUsers);
       } catch (error) {
-        console.error('Error fetching users or wallets:', error);
+        console.error('Error fetching users:', error);
       } finally {
         setLoading(false);
       }
@@ -156,6 +170,8 @@ const UserTable = () => {
 
     fetchUsers();
   }, []);
+
+  const [openNewUserDialog, setOpenNewUserDialog] = useState(false);
 
   return (
     <Box sx={{ display: 'flex', width: '100%' }}>
@@ -166,6 +182,25 @@ const UserTable = () => {
           transition: 'margin-right 0.3s ease',
         }}
       >
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: "space-between",
+            alignItems: "center",
+            pb: 2
+          }}
+        >
+          <Typography sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
+            Total GSC Users - {totalUsers}
+          </Typography>
+          <Button
+            sx={{
+              backgroundColor: "#B8860B",
+              color: "white"
+            }}
+            onClick={() => setOpenNewUserDialog(true)}
+          >Add New User</Button>
+        </Box>
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
@@ -175,6 +210,7 @@ const UserTable = () => {
                 <TableCell>Phone</TableCell>
                 <TableCell>Role</TableCell>
                 <TableCell>Status</TableCell>
+                <TableCell>Action</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -189,6 +225,7 @@ const UserTable = () => {
                     <TableCell><Skeleton width="150px" /></TableCell>
                     <TableCell><Skeleton width="100px" /></TableCell>
                     <TableCell><Skeleton width="80px" /></TableCell>
+                    <TableCell><Skeleton width="100px" /></TableCell>
                   </TableRow>
                 ))
               ) : (
@@ -211,6 +248,16 @@ const UserTable = () => {
                       <TableCell>{user.phone_number}</TableCell>
                       <TableCell>{user.role}</TableCell>
                       <TableCell>{user.status}</TableCell>
+                      <TableCell>
+                        <Box display="flex" alignItems="center" gap={1}>
+                          <IconButton sx={{ color: '#FF8C00' }}>
+                            <Edit />
+                          </IconButton>
+                          <IconButton sx={{ color: '#D32F2F' }}>
+                            <Delete />
+                          </IconButton>
+                        </Box>
+                      </TableCell>
                     </TableRow>
                   );
                 })
@@ -235,24 +282,76 @@ const UserTable = () => {
         }}
       >
         <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Typography variant="h6">{selectedUser ? `${selectedUser.first_name} ${selectedUser.last_name}'s Wallets` : "Unknown Person's Wallets"}</Typography>
+          <Typography variant="h6">{selectedUser ? `${selectedUser.first_name} ${selectedUser.last_name}'s Wallets` : "Unknown Person's Wallets"}</Typography>
           <IconButton onClick={handleCloseDrawer}>
             <CloseIcon />
           </IconButton>
         </Box>
         <Divider sx={{ my: 1 }} />
         <Box sx={{ overflowY: 'auto', maxHeight: 'calc(100vh - 80px)' }}>
-          {selectedUser?.wallets.map((wallet) => (
-            <WalletCard
-              key={wallet.wallet_id}
-              name={wallet.wallet_name}
-              balance={parseFloat(wallet.balance).toLocaleString()}
-            />
-          ))}
+          {walletLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <Box key={i}>
+                <WalletCardSkeleton />
+              </Box>
+            ))
+          ) : wallets.length === 0 ? (
+            <Box
+              sx={{
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'grey.500',
+                textAlign: 'center',
+                minHeight: '200px',
+              }}
+            >
+              <Typography variant="body1">No Wallet</Typography>
+            </Box>
+          ) : (
+            wallets.map((wallet) => (
+              <WalletCard
+                key={wallet.wallet_id}
+                name={wallet.wallet_name}
+                balance={parseFloat(wallet.balance).toLocaleString()}
+              />
+            ))
+          )}
         </Box>
       </Drawer>
+
+      <AddUserDialog
+        open={openNewUserDialog}
+        onClose={() => setOpenNewUserDialog(false)}
+        onCreate={() => {
+          console.log('Create User');
+          setOpenNewUserDialog(false);
+        }}
+      />
     </Box>
   );
 };
+
+const WalletCardSkeleton = () => (
+  <Card
+    elevation={3}
+    sx={{
+      backgroundColor: "#fff",
+      borderRadius: 2,
+      width: "100%",
+      minHeight: 120,
+    }}
+  >
+    <CardContent>
+      <Skeleton variant="text" width="60%" height={30} />
+      <Skeleton variant="text" width="40%" height={25} />
+      <Skeleton variant="rectangular" width="50px" height={25} sx={{ mt: 1, borderRadius: 2 }} />
+      <Skeleton variant="text" width="50%" height={20} sx={{ mt: 2 }} />
+      <Skeleton variant="text" width="40%" height={20} />
+      <Skeleton variant="rectangular" width={80} height={30} sx={{ mt: 1, borderRadius: 1 }} />
+    </CardContent>
+  </Card>
+);
 
 export default UserTable;
