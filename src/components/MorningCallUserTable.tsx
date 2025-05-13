@@ -4,12 +4,14 @@ import axiosInstance from "../api/axiosInstance";
 import MorningCallSubscriptionForm from "../components/forms/MorningCallSubscriptionForm";
 import EditIcon from "@mui/icons-material/Edit";
 import { User, ApiResponse } from "../types/formTypes";
-import { ToastContainer } from "react-toastify";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import ConfirmationDialog from "../components/modalBox/ConfirmationDialog";
 import PaginationControls from "../components/pagination/PaginationControls";
+import ToastProvider from "./common/ToastProvider";
+import LoadingSpinner from "./common/LoadingSpinner";
+import ErrorBoundary from "./common/ErrorBoundary";
 
 const MorningCallUserTable = () => {
   const [open, setOpen] = useState(false);
@@ -101,24 +103,13 @@ const MorningCallUserTable = () => {
 
   const handleClose = () => setOpen(false);
 
-  if (loading) return <CircularProgress />;
+  if (loading) return <LoadingSpinner />;
   if (error) return <Typography color="error">{error}</Typography>;
 
   return (
-    <div>
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-      />
+    <ErrorBoundary>
+      <ToastProvider />
       <Box sx={{ p: 3 }}>
-        {/* Header with title and button */}
         <Box
           sx={{
             display: "flex",
@@ -256,7 +247,7 @@ const MorningCallUserTable = () => {
           onPageChange={setPage}
         />
       </Box>
-    </div>
+    </ErrorBoundary>
   );
 };
 
