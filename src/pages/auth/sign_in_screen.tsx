@@ -42,7 +42,7 @@ const LoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axiosInstance.post(`${baseURL}/api/auth/login`, {
+      const response = await axiosInstance.post(`${baseURL}/api/auth/admin/login`, {
         email,
         password,
       });
@@ -124,7 +124,7 @@ const LoginScreen: React.FC = () => {
         )}
       </Box>
 
-      <Box sx={{ mt: 2, textAlign: "center" }}>
+      {/* <Box sx={{ mt: 2, textAlign: "center" }}>
         <Typography variant="body2">
           Don't have an account?{" "}
           <span
@@ -134,7 +134,7 @@ const LoginScreen: React.FC = () => {
             Sign Up
           </span>
         </Typography>
-      </Box>
+      </Box> */}
     </Box>
   );
 };

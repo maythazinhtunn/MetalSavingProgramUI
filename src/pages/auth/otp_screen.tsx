@@ -59,6 +59,7 @@ const OTPVerification = () => {
       });
   
       localStorage.setItem("authToken", response.data.token);
+      localStorage.setItem('userRole', response.data.user.role);
       localStorage.setItem("isAuthenticated", "true"); // ✅ Add this
   
       setLoading(false);
