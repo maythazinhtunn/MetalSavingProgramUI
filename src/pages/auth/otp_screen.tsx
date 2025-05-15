@@ -26,6 +26,8 @@ const OTPVerification = () => {
   const [error, setError] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
+  const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
+
   const handleChange = (index: number, value: string) => {
     if (value.length > 1) return;
 
@@ -49,19 +51,19 @@ const OTPVerification = () => {
     try {
       setLoading(true);
       const otpString = otp.join("");
-
-      const url = `https://uat-api.goldpluscapital.com/api/auth/${isRegister ? "register" : "login"}/verify-otp`;
+  
+      const url = `${baseURL}/api/auth/${isRegister ? "register" : "login"}/verify-otp`;
       const response = await axiosInstance.post(url, {
         email,
         otp: otpString,
       });
-
-      localStorage.setItem("userInfo", JSON.stringify(response.data.user));
+  
       localStorage.setItem("authToken", response.data.token);
-      localStorage.setItem("isAuthenticated", "true");
-
+      localStorage.setItem('userRole', response.data.user.role);
+      localStorage.setItem("isAuthenticated", "true"); // ✅ Add this
+  
       setLoading(false);
-      navigate(isRegister ? "/sign-in" : "/dashboard");
+      navigate(isRegister ? "/sign-in" : "/dashboard"); // Go to dashboard if logged in
     } catch (err: any) {
       setLoading(false);
       setError(err?.response?.data?.error || "OTP verification failed");
@@ -72,7 +74,7 @@ const OTPVerification = () => {
     try {
       setResendLoading(true);
 
-      const url = `https://uat-api.goldpluscapital.com/api/auth/resend-otp`;
+      const url = `${baseURL}/api/auth/resend-otp`;
       const response = await axiosInstance.post(url, {
         email,
       });
