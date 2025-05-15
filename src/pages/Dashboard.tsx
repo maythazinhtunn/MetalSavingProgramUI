@@ -135,23 +135,23 @@ const Dashboard: React.FC = () => {
       const datasets = [
         {
           type: "Daily Data",
-          data: data.daily,
-          color: "#E1C16B",
+          data: data.daily.reverse(),
+          color: "#FF4C4C",
         },
         {
           type: "Weekly Data",
-          data: data.weekly,
+          data: data.weekly.reverse(),
           color: "#FFD700",
         },
         {
           type: "Monthly Data",
-          data: data.monthly,
-          color: "#DAA520",
+          data: data.monthly.reverse(),
+          color: "#4CAF50",
         },
         {
           type: "Quarterly Data",
-          data: data.quarterly,
-          color: "#B8860B",
+          data: data.quarterly.reverse(),
+          color: "#2196F3",
         },
       ].map((group) => ({
         label: `Gold - ${group.type}`,
@@ -177,23 +177,23 @@ const Dashboard: React.FC = () => {
       const datasets = [
         {
           type: "Daily Data",
-          data: data.daily,
-          color: "#D3D3D3",
+          data: data.daily.reverse(),
+          color: "#FF4C4C",
         },
         {
           type: "Weekly Data",
-          data: data.weekly,
-          color: "#C0C0C0",
+          data: data.weekly.reverse(),
+          color: "#FFD700",
         },
         {
           type: "Monthly Data",
-          data: data.monthly,
-          color: "#A9A9A9",
+          data: data.monthly.reverse(),
+          color: "#4CAF50",
         },
         {
           type: "Quarterly Data",
-          data: data.quarterly,
-          color: "#808080",
+          data: data.quarterly.reverse(),
+          color: "#2196F3",
         },
       ].map((group) => ({
         label: `Silver - ${group.type}`,
@@ -219,23 +219,23 @@ const Dashboard: React.FC = () => {
       const datasets = [
         {
           type: "Daily Data",
-          data: data.daily,
-          color: "#D1D1D1",
+          data: data.daily.reverse(),
+          color: "#FF4C4C",
         },
         {
           type: "Weekly Data",
-          data: data.weekly,
-          color: "#B0B0B0",
+          data: data.weekly.reverse(),
+          color: "#FFD700",
         },
         {
           type: "Monthly Data",
-          data: data.monthly,
-          color: "#8C8C8C",
+          data: data.monthly.reverse(),
+          color: "#4CAF50",
         },
         {
           type: "Quarterly Data",
-          data: data.quarterly,
-          color: "#6B6B6B",
+          data: data.quarterly.reverse(),
+          color: "#2196F3",
         },
       ].map((group) => ({
         label: `Platinum - ${group.type}`,
@@ -261,23 +261,23 @@ const Dashboard: React.FC = () => {
       const datasets = [
         {
           type: "Daily Data",
-          data: data.daily,
-          color: "#E5C08A",
+          data: data.daily.reverse(),
+          color: "#FF4C4C",
         },
         {
           type: "Weekly Data",
-          data: data.weekly,
-          color: "#B8860B",
+          data: data.weekly.reverse(),
+          color: "#FFD700",
         },
         {
           type: "Monthly Data",
-          data: data.monthly,
-          color: "#C0C0C0",
+          data: data.monthly.reverse(),
+          color: "#4CAF50",
         },
         {
           type: "Quarterly Data",
-          data: data.quarterly,
-          color: "#6A4D1D",
+          data: data.quarterly.reverse(),
+          color: "#2196F3",
         },
       ].map((group) => ({
         label: `Gold Silver Ratio - ${group.type}`,
