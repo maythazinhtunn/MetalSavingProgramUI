@@ -4,6 +4,7 @@ import { Box, Typography, Button, CircularProgress, Paper, Chip } from "@mui/mat
 import axiosInstance from "../api/axiosInstance";
 import { User } from "../types/formTypes";
 import DetailItem from "../components/DetailItem";
+import UserTransactionsTable from "../components/UserTransactionsTable";
 
 const UserDetailsPage = () => {
   const { id } = useParams();
@@ -124,6 +125,7 @@ const UserDetailsPage = () => {
           </Box>
         </Box>
       </Paper>
+      <UserTransactionsTable userName={user.name} />
     </Box>
   );
 };
