@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
@@ -18,8 +18,11 @@ const AutoSaveTable = () => {
   });
 
   const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
-  const walletIds = data.flatMap(item => [ item.source_wallet_id, item.destination_wallet_id ]);
-  const walletUnits = useWalletUnits(walletIds);
+  const walletIds = useMemo(() => 
+  data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]), 
+  [data]
+);
+const walletUnits = useWalletUnits(walletIds);
 
   useEffect(() => {
     fetchData();

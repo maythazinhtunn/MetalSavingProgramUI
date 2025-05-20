@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import axiosInstance from "../api/axiosInstance";
 import { Wallet } from "../types/wallet";
 
@@ -6,6 +6,12 @@ const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 export const useWalletUnits = (walletIds: string[]) => {
   const [units, setUnits] = useState<Record<string, string>>({});
+
+  const walletIdsKey = useMemo(() => {
+    const uniqueIds = Array.from(new Set(walletIds));
+    uniqueIds.sort(); 
+    return JSON.stringify(uniqueIds);
+  }, [walletIds]);
 
   useEffect(() => {
     const fetchUnits = async () => {
@@ -37,7 +43,7 @@ export const useWalletUnits = (walletIds: string[]) => {
     };
 
     if (walletIds.length > 0) fetchUnits();
-  }, [walletIds]);
+  }, [walletIdsKey]); 
 
   return units;
 };
