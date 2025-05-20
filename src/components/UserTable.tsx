@@ -156,10 +156,11 @@ const UserTable = () => {
       try {
         const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
 
-        setTotalUsers(userResponse.data.totalUser);
+        
         const filteredUsers = userResponse.data.user.filter(user => user.role !== 'admin');
 
         setUsers(filteredUsers);
+        setTotalUsers(filteredUsers.length);
       } catch (error) {
         console.error('Error fetching users:', error);
       } finally {

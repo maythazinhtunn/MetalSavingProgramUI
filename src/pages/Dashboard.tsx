@@ -130,7 +130,7 @@ const Dashboard: React.FC = () => {
     if (dataList) {
       const data = dataList.gold;
 
-      const labels = data.daily.map((item) => formatDate(item.timestamp));
+      const labels = data.daily.reverse().map((item) => formatDate(item.timestamp));
 
       const datasets = [
         {
@@ -172,7 +172,7 @@ const Dashboard: React.FC = () => {
     if (dataList) {
       const data = dataList.silver;
 
-      const labels = data.daily.map((item) => formatDate(item.timestamp));
+      const labels = data.daily.reverse().map((item) => formatDate(item.timestamp));
 
       const datasets = [
         {
@@ -214,7 +214,7 @@ const Dashboard: React.FC = () => {
     if (dataList) {
       const data = dataList.platinum;
 
-      const labels = data.daily.map((item) => formatDate(item.timestamp));
+      const labels = data.daily.reverse().map((item) => formatDate(item.timestamp));
 
       const datasets = [
         {
@@ -256,7 +256,7 @@ const Dashboard: React.FC = () => {
     if (dataList) {
       const data = dataList.gold_silver_ratio;
 
-      const labels = data.daily.map((item) => formatDate(item.timestamp));
+      const labels = data.daily.reverse().map((item) => formatDate(item.timestamp));
 
       const datasets = [
         {

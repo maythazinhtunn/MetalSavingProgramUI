@@ -10,6 +10,7 @@ import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import PrivateRoute from "./components/PrivateRoute";
 import LoginScreen from "./pages/auth/sign_in_screen"
+import UserProfile from "./pages/UserProfile";
 
 const AppRoutes = () => {
   return (
@@ -54,6 +55,11 @@ const AppRoutes = () => {
       <Route path="/settings" element={
         <PrivateRoute>
           <Settings />
+        </PrivateRoute>
+      } />
+      <Route path="/profile" element={
+        <PrivateRoute>
+          <UserProfile />
         </PrivateRoute>
       } />
     </Routes>
