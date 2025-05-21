@@ -14,6 +14,7 @@ export interface AutoSaveItem {
   updated_at: string;
   type: 'goal' | 'plan';
   source_amount?: string;
+  target_amount?: string;
 }
 
 export interface User {

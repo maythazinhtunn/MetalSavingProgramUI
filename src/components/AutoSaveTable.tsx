@@ -99,6 +99,8 @@ const walletUnits = useWalletUnits(walletIds);
     }
   };
 
+  console.log("Data:", data);
+
   if (loading) return <CircularProgress />;
   if (error) return <Typography color="error">{error}</Typography>;
 
@@ -130,6 +132,8 @@ const walletUnits = useWalletUnits(walletIds);
               <TableCell>Destination Wallet</TableCell> */}
                <TableCell>Source Wallet</TableCell>
                <TableCell>Destination Wallet</TableCell>
+               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
+               <TableCell>Amount</TableCell> 
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>
@@ -149,6 +153,9 @@ const walletUnits = useWalletUnits(walletIds);
                 </TableCell>
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
+                </TableCell>
+                 <TableCell>
+                  {item.plan_id.startsWith('GOAL') ? item.target_amount : item.source_amount}
                 </TableCell>
                 <TableCell>{item.frequency}</TableCell>
                 <TableCell>{item.remaining_frequency}</TableCell>
