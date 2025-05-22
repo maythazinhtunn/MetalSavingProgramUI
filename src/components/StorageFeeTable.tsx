@@ -213,7 +213,7 @@ const StorageFeeTable = () => {
                   selectedCurrency === "SGD" && exchangeRate
                     ? usdAmount * exchangeRate
                     : usdAmount;
-                const formattedAmount = displayAmount.toFixed(2);
+                const formattedAmount = displayAmount.toFixed(12);
                 return (
                   <TableRow key={idx}>
                     <TableCell>{(page - 1) * pageSize + idx + 1}</TableCell>
@@ -226,7 +226,7 @@ const StorageFeeTable = () => {
                     </TableCell>
                     {/* <TableCell>{item.wallet_id}</TableCell>
                   <TableCell>{item.source_wallet_id}</TableCell> */}
-                    <TableCell>${item.total_fees_due}</TableCell>
+                    {/* <TableCell>${item.total_fees_due}</TableCell> */}
                     <TableCell>
                       {selectedCurrency === "SGD"
                         ? `S$${formattedAmount}`

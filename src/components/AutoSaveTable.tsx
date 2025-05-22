@@ -129,6 +129,7 @@ const walletUnits = useWalletUnits(walletIds);
               {/* <TableCell>Source Wallet</TableCell>
               <TableCell>Destination Wallet</TableCell> */}
                <TableCell>Source Wallet</TableCell>
+               <TableCell>Source/Target Amount</TableCell>
                <TableCell>Destination Wallet</TableCell>
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
@@ -147,6 +148,7 @@ const walletUnits = useWalletUnits(walletIds);
                 <TableCell>
                   {item.source_wallet_id} ({walletUnits[item.source_wallet_id] || 'N/A'})
                 </TableCell>
+                <TableCell>{item.source_amount}</TableCell>
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
                 </TableCell>
