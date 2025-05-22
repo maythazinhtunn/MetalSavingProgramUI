@@ -5,7 +5,6 @@ import { Transaction, ApiResponse, Wallet } from "../types/transaction";
 import PaginationControls from "../components/pagination/PaginationControls";
 import { Link } from "react-router-dom";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import RollbackDialog from "./modalBox/RollbackDialog";
 import UndoIcon from "@mui/icons-material/Undo";
 import ToastProvider from "./common/ToastProvider";
 import LoadingSpinner from "./common/LoadingSpinner";
