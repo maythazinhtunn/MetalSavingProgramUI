@@ -120,7 +120,6 @@ const walletUnits = useWalletUnits(walletIds);
         >Create Autosave</Button>
       </Box>
 
-      {/* Table */}
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
@@ -131,7 +130,6 @@ const walletUnits = useWalletUnits(walletIds);
               {/* <TableCell>Source Wallet</TableCell>
               <TableCell>Destination Wallet</TableCell> */}
                <TableCell>Source Wallet</TableCell>
-               <TableCell>Source/Target Amount</TableCell>
                <TableCell>Destination Wallet</TableCell>
                {/* Target Amount If it's a goal, Source Amount if it's a plan */}
                <TableCell>Amount</TableCell> 
@@ -152,7 +150,6 @@ const walletUnits = useWalletUnits(walletIds);
                 <TableCell>
                   {item.source_wallet_id} ({walletUnits[item.source_wallet_id] || 'N/A'})
                 </TableCell>
-                <TableCell>{item.source_amount}</TableCell>
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
                 </TableCell>
