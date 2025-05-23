@@ -5,8 +5,9 @@ import { LoadingButton } from "@mui/lab";
 import { StorageCacheItem, StorageFee } from "../types/storageFee";
 import LoadingSpinner from "./common/LoadingSpinner";
 import PaginationControls from "../components/pagination/PaginationControls";
-
-import { useWalletUnits } from "../hooks/useWalletUnits";
+import { useWalletUnits  } from "../hooks/useWalletUnits";
+import { useWalletDetails  } from "../hooks/useWalletDetails";
+import { useUserDetails } from "../hooks/useUserDetails";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -37,6 +38,11 @@ const StorageFeeTable = () => {
   );
   const [exchangeRate, setExchangeRate] = useState<number | null>(null);
   const [isExchangeRateLoading, setIsExchangeRateLoading] = useState(false);
+
+   const walletDetails = useWalletDetails(walletIds);
+
+   const gscIds = Object.values(walletDetails).map(w => w?.gsc_id);
+   const userDetails = useUserDetails(gscIds);
 
   // Fetch exchange rate data
   useEffect(() => {
@@ -102,7 +108,6 @@ const StorageFeeTable = () => {
       setLoading(false);
     }
   };
-
   // Handle the global action (collect or execute)
   const handleGlobalAction = async (type: "collect" | "execute") => {
     setActionLoading(type);
@@ -197,6 +202,8 @@ const StorageFeeTable = () => {
                 <TableCell>#</TableCell>
                 <TableCell>Wallet</TableCell>
                 <TableCell>Source Wallet</TableCell>
+                 <TableCell>GSC ID</TableCell>
+                 <TableCell>Username</TableCell>
                 {/* <TableCell>Wallet ID</TableCell>
                 <TableCell>Source Wallet ID</TableCell> */}
                 {/* <TableCell>Total Fees Due (USD)</TableCell> */}
@@ -214,6 +221,7 @@ const StorageFeeTable = () => {
                     ? usdAmount * exchangeRate
                     : usdAmount;
                 const formattedAmount = displayAmount.toFixed(2);
+                const gscId = walletDetails[item.wallet_id]?.gsc_id;
                 return (
                   <TableRow key={idx}>
                     <TableCell>{(page - 1) * pageSize + idx + 1}</TableCell>
@@ -223,6 +231,12 @@ const StorageFeeTable = () => {
                     <TableCell>
                       {item.source_wallet_id} (
                       {walletUnits[item.source_wallet_id] || "N/A"})
+                    </TableCell>
+                     <TableCell>
+                      {walletDetails[item.wallet_id]?.gsc_id || "N/A"}
+                    </TableCell>
+                    <TableCell>
+                      {gscId ? userDetails[gscId]?.username || "Loading..." : "N/A"}
                     </TableCell>
                     {/* <TableCell>{item.wallet_id}</TableCell>
                   <TableCell>{item.source_wallet_id}</TableCell> */}
