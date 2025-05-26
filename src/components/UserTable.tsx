@@ -24,7 +24,8 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import axiosInstance from '../api/axiosInstance';
 import AddUserDialog from './AddUserDialog';
-import { Delete, Edit } from '@mui/icons-material';
+import { Delete, Download, Edit } from '@mui/icons-material';
+import { generateStatementPDF } from './generateStatementPDF';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -250,6 +251,9 @@ const UserTable = () => {
                       <TableCell>{user.status}</TableCell>
                       <TableCell>
                         <Box display="flex" alignItems="center" gap={1}>
+                          <IconButton onClick={generateStatementPDF} sx={{ color: '#0000FF' }}>
+                            <Download />
+                          </IconButton>
                           <IconButton sx={{ color: '#FF8C00' }}>
                             <Edit />
                           </IconButton>
