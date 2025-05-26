@@ -127,12 +127,10 @@ const walletUnits = useWalletUnits(walletIds);
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>
-              {/* <TableCell>Source Wallet</TableCell>
-              <TableCell>Destination Wallet</TableCell> */}
                <TableCell>Source Wallet</TableCell>
                <TableCell>Destination Wallet</TableCell>
                {/* Target Amount If it's a goal, Source Amount if it's a plan */}
-               <TableCell>Amount</TableCell> 
+               <TableCell> Source/Target Amount</TableCell> 
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>

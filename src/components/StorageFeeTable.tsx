@@ -238,9 +238,6 @@ const StorageFeeTable = () => {
                     <TableCell>
                       {gscId ? userDetails[gscId]?.username || "Loading..." : "N/A"}
                     </TableCell>
-                    {/* <TableCell>{item.wallet_id}</TableCell>
-                  <TableCell>{item.source_wallet_id}</TableCell> */}
-                    {/* <TableCell>${item.total_fees_due}</TableCell> */}
                     <TableCell>
                       {selectedCurrency === "SGD"
                         ? `S$${formattedAmount}`
