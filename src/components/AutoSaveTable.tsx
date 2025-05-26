@@ -4,6 +4,8 @@ import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
 import {User, AutoSaveItem } from "../types/autoSave";
 import { useWalletUnits } from "../hooks/useWalletUnits";
+import { useWalletDetails } from "../hooks/useWalletDetails";
+import { useUserDetails } from "../hooks/useUserDetails";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -23,6 +25,15 @@ const AutoSaveTable = () => {
   [data]
 );
 const walletUnits = useWalletUnits(walletIds);
+const walletDetails = useWalletDetails(walletIds);
+
+const gscIds = useMemo(() => 
+  data.map(item => walletDetails[item.source_wallet_id]?.gsc_id)
+      .filter(Boolean) as string[],
+  [data, walletDetails]
+);
+
+const userDetails = useUserDetails(gscIds);
 
   useEffect(() => {
     fetchData();
@@ -129,6 +140,8 @@ const walletUnits = useWalletUnits(walletIds);
               <TableCell>Plan ID</TableCell>
                <TableCell>Source Wallet</TableCell>
                <TableCell>Destination Wallet</TableCell>
+                <TableCell>GSC ID</TableCell>
+                <TableCell>Username</TableCell>
                {/* Target Amount If it's a goal, Source Amount if it's a plan */}
                <TableCell> Source/Target Amount</TableCell> 
               <TableCell>Frequency</TableCell>
@@ -138,7 +151,11 @@ const walletUnits = useWalletUnits(walletIds);
             </TableRow>
           </TableHead>
           <TableBody>
-            {data.map((item, index) => (
+            {data.map((item, index) => {
+              const sourceWallet = walletDetails[item.source_wallet_id];
+              const gscId = sourceWallet?.gsc_id;
+              const username = gscId ? userDetails[gscId]?.username : 'N/A';
+              return (
               <TableRow key={index}>
                 <TableCell>{item.type}</TableCell>
                 <TableCell>{item.plan_name}</TableCell>
@@ -151,6 +168,8 @@ const walletUnits = useWalletUnits(walletIds);
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
                 </TableCell>
+                 <TableCell>{gscId || 'N/A'}</TableCell>
+                <TableCell>{username}</TableCell>
                  <TableCell>
                   {item.plan_id.startsWith('GOAL') ? item.target_amount : item.source_amount}
                 </TableCell>
@@ -159,7 +178,8 @@ const walletUnits = useWalletUnits(walletIds);
                 <TableCell>{item.total_collect}</TableCell>
                 <TableCell>{item.status}</TableCell>
               </TableRow>
-            ))}
+              )
+      })}
           </TableBody>
         </Table>
       </TableContainer>
