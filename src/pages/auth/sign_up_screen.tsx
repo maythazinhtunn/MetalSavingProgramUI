@@ -23,6 +23,8 @@ const inputStyle = {
   },
 };
 
+const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
+
 const SignUpScreen: React.FC = () => {
   const navigate = useNavigate();
 
@@ -56,7 +58,7 @@ const SignUpScreen: React.FC = () => {
     setError(null);
 
     try {
-      const response = await axiosInstance.post(`https://uat-api.goldpluscapital.com/api/auth/register`, userData);
+      const response = await axiosInstance.post(`${baseURL}/api/auth/register`, userData);
       console.log("Signup Success:", response.data);
 
       navigate(`/confirm-otp?email=${email}&register=1`);

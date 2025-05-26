@@ -1,54 +1,9 @@
-import { useEffect, useState } from "react";
-import {
-  Table, TableBody, TableCell, TableContainer, TableHead,
-  TableRow, Paper, CircularProgress, Typography, Box,
-  Button, Snackbar, Alert
-} from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
-interface AutoSaveItem {
-  plan_id: string;
-  plan_name: string;
-  source_wallet_id: string;
-  destination_wallet_id: string;
-  start_date: string;
-  end_date: string;
-  frequency: number;
-  remaining_frequency: number;
-  total_collect: string;
-  status: string;
-  gsc_id: string;
-  created_at: string;
-  updated_at: string;
-  type: 'goal' | 'plan';
-  source_amount?: string;
-}
-
-interface User {
-  gsc_id: string;
-  username: string;
-  email: string;
-  phone_number: string;
-  first_name: string;
-  last_name: string;
-  profile_picture: string | null;
-  role: string;
-  status: string;
-  wallets: Wallet[];
-}
-
-interface Wallet {
-  wallet_id: string;
-  gsc_id: string;
-  wallet_name: string;
-  unit: string;
-  balance: string;
-  update_admin_id?: string;
-  wallet_status: string;
-  kyc_status: string;
-  created_at: string;
-  updated_at: string;
-}
+import {User, AutoSaveItem } from "../types/autoSave";
+import { useWalletUnits } from "../hooks/useWalletUnits";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -63,6 +18,11 @@ const AutoSaveTable = () => {
   });
 
   const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
+  const walletIds = useMemo(() => 
+  data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]), 
+  [data]
+);
+const walletUnits = useWalletUnits(walletIds);
 
   useEffect(() => {
     fetchData();
@@ -139,6 +99,8 @@ const AutoSaveTable = () => {
     }
   };
 
+  console.log("Data:", data);
+
   if (loading) return <CircularProgress />;
   if (error) return <Typography color="error">{error}</Typography>;
 
@@ -158,16 +120,17 @@ const AutoSaveTable = () => {
         >Create Autosave</Button>
       </Box>
 
-      {/* Table */}
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow>
+            <TableRow>              
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>
-              <TableCell>Source Wallet</TableCell>
-              <TableCell>Destination Wallet</TableCell>
+               <TableCell>Source Wallet</TableCell>
+               <TableCell>Destination Wallet</TableCell>
+               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
+               <TableCell> Source/Target Amount</TableCell> 
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>
@@ -180,8 +143,17 @@ const AutoSaveTable = () => {
                 <TableCell>{item.type}</TableCell>
                 <TableCell>{item.plan_name}</TableCell>
                 <TableCell>{item.plan_id}</TableCell>
-                <TableCell>{item.source_wallet_id}</TableCell>
-                <TableCell>{item.destination_wallet_id}</TableCell>
+                {/* <TableCell>{item.source_wallet_id}</TableCell>
+                <TableCell>{item.destination_wallet_id}</TableCell> */}
+                <TableCell>
+                  {item.source_wallet_id} ({walletUnits[item.source_wallet_id] || 'N/A'})
+                </TableCell>
+                <TableCell>
+                  {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
+                </TableCell>
+                 <TableCell>
+                  {item.plan_id.startsWith('GOAL') ? item.target_amount : item.source_amount}
+                </TableCell>
                 <TableCell>{item.frequency}</TableCell>
                 <TableCell>{item.remaining_frequency}</TableCell>
                 <TableCell>{item.total_collect}</TableCell>

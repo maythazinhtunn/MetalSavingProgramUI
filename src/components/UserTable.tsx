@@ -157,9 +157,10 @@ const UserTable = () => {
       try {
         const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
 
-        
-        const filteredUsers = userResponse.data.user.filter(user => user.role !== 'admin');
-
+        // const filteredUsers = userResponse.data.user.filter(user => user.role !== "admin");
+        // setTotalUsers(userResponse.data.totalUser);
+        const filteredUsers = userResponse.data.user.filter(user => user.role === 'user').sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));;
+        setTotalUsers(filteredUsers.length);
         setUsers(filteredUsers);
         setTotalUsers(filteredUsers.length);
       } catch (error) {
@@ -192,7 +193,7 @@ const UserTable = () => {
           }}
         >
           <Typography sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
-            Total Users - {totalUsers}
+            Total GSC Users - {totalUsers}
           </Typography>
           <Button
             sx={{
