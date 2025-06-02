@@ -6,6 +6,8 @@ import {User, AutoSaveItem } from "../types/autoSave";
 import { useWalletUnits } from "../hooks/useWalletUnits";
 import { useWalletDetails } from "../hooks/useWalletDetails";
 import { useUserDetails } from "../hooks/useUserDetails";
+import AutoSaveTransactionsTable from "./AutoSaveTransactionsTable"; 
+
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -205,6 +207,8 @@ const userDetails = useUserDetails(gscIds);
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      <AutoSaveTransactionsTable/>
     </>
   );
 };
