@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "../api/axiosInstance";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Button, Box, Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack, FormControl, InputLabel, Select, MenuItem, } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Button, Box, Dialog, DialogTitle, DialogContent, DialogContentText, Snackbar, Alert, Stack, FormControl, InputLabel, Select, MenuItem, IconButton, } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { StorageCacheItem, StorageFee } from "../types/storageFee";
 import LoadingSpinner from "./common/LoadingSpinner";
 import PaginationControls from "../components/pagination/PaginationControls";
-import { useWalletUnits  } from "../hooks/useWalletUnits";
-import { useWalletDetails  } from "../hooks/useWalletDetails";
+import { useWalletUnits } from "../hooks/useWalletUnits";
+import { useWalletDetails } from "../hooks/useWalletDetails";
 import { useUserDetails } from "../hooks/useUserDetails";
+import { CustomTextField } from "./forms/CustomTextField";
+import { Search } from "@mui/icons-material";
+import { CustomSelect } from "./forms/CustomSelect";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -39,10 +42,10 @@ const StorageFeeTable = () => {
   const [exchangeRate, setExchangeRate] = useState<number | null>(null);
   const [isExchangeRateLoading, setIsExchangeRateLoading] = useState(false);
 
-   const walletDetails = useWalletDetails(walletIds);
+  const walletDetails = useWalletDetails(walletIds);
 
-   const gscIds = Object.values(walletDetails).map(w => w?.gsc_id);
-   const userDetails = useUserDetails(gscIds);
+  const gscIds = Object.values(walletDetails).map(w => w?.gsc_id);
+  const userDetails = useUserDetails(gscIds);
 
   // Fetch exchange rate data
   useEffect(() => {
@@ -123,9 +126,8 @@ const StorageFeeTable = () => {
       // Show success message
       setSnackbar({
         open: true,
-        message: `Successfully ${
-          type === "collect" ? "collected" : "executed"
-        } storage fees.`,
+        message: `Successfully ${type === "collect" ? "collected" : "executed"
+          } storage fees.`,
         severity: "success",
       });
     } catch (error) {
@@ -189,6 +191,69 @@ const StorageFeeTable = () => {
         </FormControl>
       </Box>
 
+      <Box sx={{
+        display: "flex",
+        gap: 2
+      }}>
+        <CustomSelect
+          name={""}
+          label={"Wallet Type"}
+          value={""}
+          options={[
+            { label: "USD Wallet", value: "USD" },
+            { label: "SGD Wallet", value: "SGD" },
+            { label: "MYR Wallet", value: "MYR" },
+            { label: "XAU Wallet", value: "XAU" },
+            { label: "XAG Wallet", value: "XAG" },
+            { label: "XPT Wallet", value: "XPT" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Wallet Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"GSC Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"User Name"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <IconButton
+          sx={{
+            width: 50,
+            height: 40,
+            backgroundColor: 'primary.main',
+            color: '#fff',
+            borderRadius: 2,
+            '&:hover': {
+              backgroundColor: 'primary.dark',
+            },
+          }}
+          onClick={() => {
+            //
+          }}
+        >
+          <Search />
+        </IconButton>
+      </Box>
+
       {/* Table */}
       <TableContainer component={Paper}>
         {loading ? (
@@ -202,8 +267,8 @@ const StorageFeeTable = () => {
                 <TableCell>#</TableCell>
                 <TableCell>Wallet</TableCell>
                 <TableCell>Source Wallet</TableCell>
-                 <TableCell>GSC ID</TableCell>
-                 <TableCell>Username</TableCell>
+                <TableCell>GSC ID</TableCell>
+                <TableCell>Username</TableCell>
                 {/* <TableCell>Wallet ID</TableCell>
                 <TableCell>Source Wallet ID</TableCell> */}
                 {/* <TableCell>Total Fees Due (USD)</TableCell> */}
@@ -232,7 +297,7 @@ const StorageFeeTable = () => {
                       {item.source_wallet_id} (
                       {walletUnits[item.source_wallet_id] || "N/A"})
                     </TableCell>
-                     <TableCell>
+                    <TableCell>
                       {walletDetails[item.wallet_id]?.gsc_id || "N/A"}
                     </TableCell>
                     <TableCell>
@@ -320,4 +385,3 @@ const StorageFeeTable = () => {
 export default StorageFeeTable;
 
 
-         

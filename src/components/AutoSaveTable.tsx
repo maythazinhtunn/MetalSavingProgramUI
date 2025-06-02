@@ -1,9 +1,12 @@
 import { useEffect, useState, useMemo } from "react";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert, IconButton } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
-import {User, AutoSaveItem } from "../types/autoSave";
+import { User, AutoSaveItem } from "../types/autoSave";
 import { useWalletUnits } from "../hooks/useWalletUnits";
+import { CustomSelect } from "./forms/CustomSelect";
+import { CustomTextField } from "./forms/CustomTextField";
+import { Search } from "@mui/icons-material";
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
@@ -18,11 +21,11 @@ const AutoSaveTable = () => {
   });
 
   const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
-  const walletIds = useMemo(() => 
-  data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]), 
-  [data]
-);
-const walletUnits = useWalletUnits(walletIds);
+  const walletIds = useMemo(() =>
+    data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]),
+    [data]
+  );
+  const walletUnits = useWalletUnits(walletIds);
 
   useEffect(() => {
     fetchData();
@@ -120,17 +123,96 @@ const walletUnits = useWalletUnits(walletIds);
         >Create Autosave</Button>
       </Box>
 
+      <Box sx={{
+        display: "flex",
+        gap: 2
+      }}>
+        <CustomSelect
+          name={""}
+          label={"Mode"}
+          value={""}
+          options={[
+            { label: "Goal Mode", value: "goal" },
+            { label: "Plan Mode", value: "plan" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomSelect
+          name={""}
+          label={"Status"}
+          value={""}
+          options={[
+            { label: "Active", value: "active" },
+            { label: "Inactive", value: "inactive" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Plan Name"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Plan Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Source Wallet Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Destination Wallet Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <IconButton
+          sx={{
+            width: 50,
+            height: 40,
+            backgroundColor: 'primary.main',
+            color: '#fff',
+            borderRadius: 2,
+            '&:hover': {
+              backgroundColor: 'primary.dark',
+            },
+          }}
+          onClick={() => {
+            //
+          }}
+        >
+          <Search />
+        </IconButton>
+      </Box>
+
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow>              
+            <TableRow>
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>
-               <TableCell>Source Wallet</TableCell>
-               <TableCell>Destination Wallet</TableCell>
-               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
-               <TableCell> Source/Target Amount</TableCell> 
+              <TableCell>Source Wallet</TableCell>
+              <TableCell>Destination Wallet</TableCell>
+              {/* Target Amount If it's a goal, Source Amount if it's a plan */}
+              <TableCell> Source/Target Amount</TableCell>
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>
@@ -151,7 +233,7 @@ const walletUnits = useWalletUnits(walletIds);
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
                 </TableCell>
-                 <TableCell>
+                <TableCell>
                   {item.plan_id.startsWith('GOAL') ? item.target_amount : item.source_amount}
                 </TableCell>
                 <TableCell>{item.frequency}</TableCell>

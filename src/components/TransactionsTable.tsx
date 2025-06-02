@@ -12,20 +12,26 @@ import ErrorBoundary from "./common/ErrorBoundary";
 import { useWalletUnits } from "../hooks/useWalletUnits";
 import ConfirmationDialog from "./modalBox/ConfirmationDialog";
 import { toast } from "react-toastify";
+import { CustomTextField } from "./forms/CustomTextField";
+import CustomDatePicker from "./forms/CustomDatePicker";
+import { Dayjs } from "dayjs";
+import { CustomSelect } from "./forms/CustomSelect";
+import { Search } from "@mui/icons-material";
 
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const TransactionsTable = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [walletData, setWalletData] = useState<{ [walletId: string]: Wallet }>( {} );
+  const [walletData, setWalletData] = useState<{ [walletId: string]: Wallet }>({});
   const [userData, setUserData] = useState<{ [gscId: string]: { username: string }; }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [pageSize, setPageSize] = useState(10); 
+  const [pageSize, setPageSize] = useState(10);
   const [rollbackDialogOpen, setRollbackDialogOpen] = useState(false);
+  const [tradeId, setTradeId] = useState("");
   const walletIds = transactions.map((tx) => tx.wallet_id);
   const walletUnits = useWalletUnits(walletIds);
 
@@ -39,13 +45,13 @@ const TransactionsTable = () => {
       toast.error("Please select a transaction to rollback");
       return;
     }
-    
+
     const selectedTransaction = transactions.find(tx => tx.transaction_id === selectedTransactionId);
     if (!selectedTransaction) {
       toast.error("Selected transaction not found");
       return;
     }
-    
+
     setRollbackTradeId(selectedTransaction.trade_id);
     setConfirmationDialogOpen(true);
   };
@@ -58,7 +64,7 @@ const TransactionsTable = () => {
       const verifyResponse = await axiosInstance.get<ApiResponse>(
         `${baseURL}/api/transactions/`
       );
-      
+
       const matchingTransactions = verifyResponse.data.transactions.filter(
         (tx: Transaction) => tx.trade_id === rollbackTradeId
       );
@@ -134,6 +140,24 @@ const TransactionsTable = () => {
   if (loading) return <LoadingSpinner />;
   if (error) return <Typography color="error">{error}</Typography>;
 
+  const searchHandler = async () => {
+    if (tradeId) {
+      try {
+        setLoading(true);
+        const response = await axiosInstance.get<any>(
+          `${baseURL}/api/transactions/filter`,
+          { params: { tradeId: tradeId } }
+        );
+        setTransactions(response.data.data);
+        setTotalPages(response.data.pagination.total);
+        setLoading(false);
+      } catch (error) {
+        setError("Failed to fetch transactions");
+        setLoading(false);
+      }
+    }
+  }
+
   return (
     <ErrorBoundary>
       <ToastProvider />
@@ -142,10 +166,90 @@ const TransactionsTable = () => {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: 3,
+          gap: 20,
+          mb: 2
         }}
       >
-        <Typography variant="h6"></Typography>
+        <Box sx={{
+          display: "flex",
+          width: "50%",
+          gap: 2
+        }}>
+          <CustomDatePicker
+            label={"Start Date"}
+            value={null}
+            onChange={function (newValue: Dayjs | null): void {
+              //
+            }}
+          />
+          <CustomDatePicker
+            label={"End Date"}
+            value={null}
+            onChange={function (newValue: Dayjs | null): void {
+              //
+            }}
+          />
+          <CustomSelect
+            name={""}
+            label={"Wallet Type"}
+            value={""}
+            options={[
+              { label: "USD Wallet", value: "USD" },
+              { label: "SGD Wallet", value: "SGD" },
+              { label: "MYR Wallet", value: "MYR" },
+              { label: "XAU Wallet", value: "XAU" },
+              { label: "XAG Wallet", value: "XAG" },
+              { label: "XPT Wallet", value: "XPT" },
+            ]}
+            onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+        </Box>
+        <Box sx={{
+          display: "flex",
+          width: "50%",
+          gap: 2
+        }}>
+          <CustomTextField
+            name="tradeId"
+            label={"Trade ID"}
+            value={tradeId}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              setTradeId(e.target.value);
+            }}
+          />
+          <CustomTextField
+            name={""}
+            label={"User Name"}
+            value={""}
+            onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+          <IconButton
+            sx={{
+              width: 50,
+              height: 40,
+              backgroundColor: 'primary.main',
+              color: '#fff',
+              borderRadius: 2,
+              '&:hover': {
+                backgroundColor: 'primary.dark',
+              },
+            }}
+            onClick={searchHandler}
+          >
+            <Search />
+          </IconButton>
+        </Box>
+      </Box>
+      <Box sx={{
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: 2,
+      }}>
+
         <Button
           variant="contained"
           startIcon={<UndoIcon />}
@@ -155,7 +259,6 @@ const TransactionsTable = () => {
           Rollback
         </Button>
       </Box>
-
       <ConfirmationDialog
         open={confirmationDialogOpen}
         title="Confirm Rollback"
@@ -204,17 +307,17 @@ const TransactionsTable = () => {
                 <TableRow key={transaction.transaction_id}>
                   {/* <TableCell>{serialNumber}</TableCell> */}
                   <TableCell>
-                  <Checkbox
-                    checked={selectedTransactionId === transaction.transaction_id}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedTransactionId(transaction.transaction_id);
-                      } else {
-                        setSelectedTransactionId(null);
-                      }
-                    }}
-                  />
-                </TableCell>
+                    <Checkbox
+                      checked={selectedTransactionId === transaction.transaction_id}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedTransactionId(transaction.transaction_id);
+                        } else {
+                          setSelectedTransactionId(null);
+                        }
+                      }}
+                    />
+                  </TableCell>
                   <TableCell>
                     {new Date(transaction.timestamp).toLocaleDateString()}
                   </TableCell>
@@ -246,7 +349,8 @@ const TransactionsTable = () => {
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }
+            )}
           </TableBody>
         </Table>
       </TableContainer>

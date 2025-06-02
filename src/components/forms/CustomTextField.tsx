@@ -4,7 +4,7 @@ import { CustomTextFieldProps } from "../../types/formTypes";
 export const CustomTextField = ({ name, label, value, onChange, error, helperText, required, type = "text", placeholder }: CustomTextFieldProps) => (
   <TextField
     fullWidth
-    margin="normal"
+    margin="none"
     label={label}
     name={name}
     type={type}
@@ -14,5 +14,6 @@ export const CustomTextField = ({ name, label, value, onChange, error, helperTex
     helperText={helperText}
     required={required}
     placeholder={placeholder}
+    size="small"
   />
 );
