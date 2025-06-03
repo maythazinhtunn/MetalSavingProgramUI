@@ -1,12 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, CircularProgress, Typography, Box, Button, Snackbar, Alert, IconButton } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
-import {User, AutoSaveItem } from "../types/autoSave";
+import { User, AutoSaveItem } from "../types/autoSave";
 import { useWalletUnits } from "../hooks/useWalletUnits";
 import { useWalletDetails } from "../hooks/useWalletDetails";
 import { useUserDetails } from "../hooks/useUserDetails";
 import AutoSaveTransactionsTable from "./AutoSaveTransactionsTable"; 
+
 
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
@@ -22,6 +23,7 @@ const AutoSaveTable = () => {
   });
 
   const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
+
   const walletIds = useMemo(() => 
   data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]), 
   [data]
@@ -36,6 +38,7 @@ const gscIds = useMemo(() =>
 );
 
 const userDetails = useUserDetails(gscIds);
+
 
   useEffect(() => {
     fetchData();
@@ -133,10 +136,12 @@ const userDetails = useUserDetails(gscIds);
         >Create Autosave</Button>
       </Box>
 
+
+
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
-            <TableRow>              
+            <TableRow>
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>

@@ -16,7 +16,9 @@ import {
 } from '@mui/material';
 import axiosInstance from '../api/axiosInstance';
 import AddAdminDialog from './AddAdminDialog';
-import { Delete, Edit } from '@mui/icons-material';
+import { Delete, Edit, Search } from '@mui/icons-material';
+import { CustomSelect } from './forms/CustomSelect';
+import { CustomTextField } from './forms/CustomTextField';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -93,6 +95,65 @@ const AdminTable = () => {
             Add New Admin
           </Button>
         )}
+      </Box>
+
+      <Box sx={{
+        display: "flex",
+        gap: 2
+      }}>
+        <CustomSelect
+          name={""}
+          label={"Status"}
+          value={""}
+          options={[
+            { label: "Active", value: "active" },
+            { label: "Pending", value: "pending" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Name"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Email"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Phone"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <IconButton
+          sx={{
+            width: 50,
+            height: 40,
+            backgroundColor: 'primary.main',
+            color: '#fff',
+            borderRadius: 2,
+            '&:hover': {
+              backgroundColor: 'primary.dark',
+            },
+          }}
+          onClick={() => {
+            //
+          }}
+        >
+          <Search />
+        </IconButton>
       </Box>
 
       <TableContainer component={Paper}>

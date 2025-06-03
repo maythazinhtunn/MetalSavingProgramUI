@@ -24,8 +24,10 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import axiosInstance from '../api/axiosInstance';
 import AddUserDialog from './AddUserDialog';
-import { Delete, Download, Edit } from '@mui/icons-material';
-import { generateStatementPDF } from './generateStatementPDF';
+import { Delete, Download, Edit, Search } from '@mui/icons-material';
+import { downloadZipwithPassword } from './generateStatementPDF';
+import { CustomSelect } from './forms/CustomSelect';
+import { CustomTextField } from './forms/CustomTextField';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -203,6 +205,64 @@ const UserTable = () => {
             onClick={() => setOpenNewUserDialog(true)}
           >Add New User</Button>
         </Box>
+        <Box sx={{
+          display: "flex",
+          gap: 2
+        }}>
+          <CustomSelect
+            name={""}
+            label={"Status"}
+            value={""}
+            options={[
+              { label: "Active", value: "active" },
+              { label: "Pending", value: "pending" },
+            ]}
+            onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+          <CustomTextField
+            name={""}
+            label={"Name"}
+            value={""}
+            onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+          <CustomTextField
+            name={""}
+            label={"Email"}
+            value={""}
+            onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+          <CustomTextField
+            name={""}
+            label={"Phone"}
+            value={""}
+            onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+          <IconButton
+            sx={{
+              width: 50,
+              height: 40,
+              backgroundColor: 'primary.main',
+              color: '#fff',
+              borderRadius: 2,
+              '&:hover': {
+                backgroundColor: 'primary.dark',
+              },
+            }}
+            onClick={() => {
+              //
+            }}
+          >
+            <Search />
+          </IconButton>
+        </Box>
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
@@ -252,7 +312,7 @@ const UserTable = () => {
                       <TableCell>{user.status}</TableCell>
                       <TableCell>
                         <Box display="flex" alignItems="center" gap={1}>
-                          <IconButton onClick={generateStatementPDF} sx={{ color: '#0000FF' }}>
+                          <IconButton onClick={downloadZipwithPassword} sx={{ color: '#0000FF' }}>
                             <Download />
                           </IconButton>
                           <IconButton sx={{ color: '#FF8C00' }}>

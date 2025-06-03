@@ -14,6 +14,7 @@
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^13.5.0",
     "@types/jest": "^27.5.2",
+    "@zip.js/zip.js": "^2.7.62",
     "ajv": "^6.12.6",
     "ajv-keywords": "^3.5.2",
     "axios": "^1.8.4",
@@ -59,10 +60,10 @@
     ]
   },
   "devDependencies": {
+    "@types/file-saver": "^2.0.7",
     "@types/material-ui": "^0.21.18",
     "@types/node": "^22.14.1",
     "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "@types/file-saver": "^2.0.7"
+    "@types/react-dom": "^19.1.2"
   }
 }

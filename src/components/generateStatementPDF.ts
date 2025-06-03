@@ -2,8 +2,9 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import logo from "../img/gsc.jpeg";
 import statement from "../img/statement.png";
+import { BlobReader, BlobWriter, ZipWriter } from '@zip.js/zip.js';
 
-export const generateStatementPDF = () => {
+const generateStatementPDF = (): Blob => {
   const doc = new jsPDF();
   const imgWidth = 30;
   const imgHeight = 30;
@@ -342,5 +343,39 @@ export const generateStatementPDF = () => {
   doc.text("*Storage cost (including GST) has been automatically offset from your accumulated holdings.", leftX, y += 5);
   doc.text("# Indicates the weight that are converted to Physical Delivery or Sold (if any)", leftX, y += 5);
 
-  doc.save('GSAP_Statement_Mar_2025.pdf');
+  // doc.save('GSAP_Statement_Mar_2025.pdf');
+
+  return doc.output("blob");
+};
+
+const createZipWithPassword = async (fileBlob: Blob, password: string): Promise<Blob> => {
+  const zipBlobWriter = new BlobWriter("application/zip");
+  const zipWriter = new ZipWriter(zipBlobWriter, {
+    password,
+    encryptionStrength: 3, // AES-256 encryption
+  });
+
+  await zipWriter.add("file.pdf", new BlobReader(fileBlob));
+  await zipWriter.close();
+
+  return zipBlobWriter.getData();
+};
+
+export const downloadZipwithPassword = async () => {
+  try {
+    const pdfBlob = generateStatementPDF();
+
+    const password = "1234";
+
+    const zipBlob = await createZipWithPassword(pdfBlob, password);
+
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "protected.zip";
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("Error:", err);
+  }
 };

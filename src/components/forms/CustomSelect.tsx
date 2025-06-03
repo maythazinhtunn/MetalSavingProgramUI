@@ -11,7 +11,7 @@ export const CustomSelect = ({
   helperText, 
   required 
 }: CustomSelectProps) => (
-  <FormControl fullWidth margin="normal" error={error}>
+  <FormControl fullWidth margin="none" size="small" error={error}>
     <InputLabel>{label}</InputLabel>
     <Select
       name={name}
