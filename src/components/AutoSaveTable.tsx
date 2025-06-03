@@ -4,31 +4,32 @@ import axiosInstance from "../api/axiosInstance";
 import AddAutosaveDialog from "./AddAutosaveDialog";
 import { User, AutoSaveItem } from "../types/autoSave";
 import { useWalletUnits } from "../hooks/useWalletUnits";
+import { CustomSelect } from "./forms/CustomSelect";
+import { CustomTextField } from "./forms/CustomTextField";
+import { Search } from "@mui/icons-material";
 import { useWalletDetails } from "../hooks/useWalletDetails";
 import { useUserDetails } from "../hooks/useUserDetails";
 import AutoSaveTransactionsTable from "./AutoSaveTransactionsTable"; 
 
 
-
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
 
 const AutoSaveTable = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [data, setData] = useState<AutoSaveItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [actionLoading, setActionLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState<{ open: boolean, message: string, severity: 'success' | 'error' }>({
-    open: false, message: '', severity: 'success'
-  });
-
-  const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
-
-  const walletIds = useMemo(() => 
-  data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]), 
+const [users, setUsers] = useState<User[]>([]);
+const [data, setData] = useState<AutoSaveItem[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+const [actionLoading, setActionLoading] = useState(false);
+const [snackbar, setSnackbar] = useState<{ open: boolean, message: string, severity: 'success' | 'error' }>({
+  open: false, message: '', severity: 'success'
+});
+const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
+const walletIds = useMemo(() =>
+  data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]),
   [data]
 );
 const walletUnits = useWalletUnits(walletIds);
+
 const walletDetails = useWalletDetails(walletIds);
 
 const gscIds = useMemo(() => 
@@ -39,36 +40,32 @@ const gscIds = useMemo(() =>
 
 const userDetails = useUserDetails(gscIds);
 
-
   useEffect(() => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await axiosInstance.get(`${baseURL}/api/autosave/getAll`);
-      const goals = response.data.data.goals?.data || [];
-      const plans = response.data.data.plans?.data || [];
-
-      const normalizedGoals: AutoSaveItem[] = goals.map((item: any) => ({
-        ...item,
-        type: "goal"
-      }));
-
-      const normalizedPlans: AutoSaveItem[] = plans.map((item: any) => ({
-        ...item,
-        type: "plan"
-      }));
-
-      setData([...normalizedGoals, ...normalizedPlans]);
-    } catch (error: any) {
-      console.error("Error fetching autosave data:", error);
-      setError("Failed to fetch autosave data");
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchData = async () => {
+  setLoading(true);
+  try {
+    const response = await axiosInstance.get(`${baseURL}/api/autosave/getAll`);
+    const goals = response.data.data.goals?.data || [];
+    const plans = response.data.data.plans?.data || [];
+    const normalizedGoals: AutoSaveItem[] = goals.map((item: any) => ({
+      ...item,
+      type: "goal"
+    }));
+    const normalizedPlans: AutoSaveItem[] = plans.map((item: any) => ({
+      ...item,
+      type: "plan"
+    }));
+    setData([...normalizedGoals, ...normalizedPlans]);
+  } catch (error: any) {
+    console.error("Error fetching autosave data:", error);
+    setError("Failed to fetch autosave data");
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -136,7 +133,84 @@ const userDetails = useUserDetails(gscIds);
         >Create Autosave</Button>
       </Box>
 
-
+      <Box sx={{
+        display: "flex",
+        gap: 2
+      }}>
+        <CustomSelect
+          name={""}
+          label={"Mode"}
+          value={""}
+          options={[
+            { label: "Goal Mode", value: "goal" },
+            { label: "Plan Mode", value: "plan" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomSelect
+          name={""}
+          label={"Status"}
+          value={""}
+          options={[
+            { label: "Active", value: "active" },
+            { label: "Inactive", value: "inactive" },
+          ]}
+          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Plan Name"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Plan Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Source Wallet Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <CustomTextField
+          name={""}
+          label={"Destination Wallet Id"}
+          value={""}
+          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+        <IconButton
+          sx={{
+            width: 50,
+            height: 40,
+            backgroundColor: 'primary.main',
+            color: '#fff',
+            borderRadius: 2,
+            '&:hover': {
+              backgroundColor: 'primary.dark',
+            },
+          }}
+          onClick={() => {
+            //
+          }}
+        >
+          <Search />
+        </IconButton>
+      </Box>
 
       <TableContainer component={Paper}>
         <Table>
@@ -145,6 +219,10 @@ const userDetails = useUserDetails(gscIds);
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>
+              <TableCell>Source Wallet</TableCell>
+              <TableCell>Destination Wallet</TableCell>
+              {/* Target Amount If it's a goal, Source Amount if it's a plan */}
+              <TableCell> Source/Target Amount</TableCell>
                <TableCell>Source Wallet</TableCell>
                <TableCell>Destination Wallet</TableCell>
                 <TableCell>GSC ID</TableCell>
