@@ -216,15 +216,15 @@ const fetchData = async () => {
         <Table>
           <TableHead>
             <TableRow>
+              <TableCell>GSC ID</TableCell>
+              <TableCell>Username</TableCell>
               <TableCell>Type</TableCell>
               <TableCell>Plan Name</TableCell>
               <TableCell>Plan ID</TableCell>
               <TableCell>Source Wallet</TableCell>
               <TableCell>Destination Wallet</TableCell>
-              {/* Target Amount If it's a goal, Source Amount if it's a plan */}
-              <TableCell> Source/Target Amount</TableCell>
-              <TableCell>GSC ID</TableCell>
-               <TableCell>Username</TableCell>
+               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
+               <TableCell> Source/Target Amount</TableCell> 
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>
@@ -238,6 +238,8 @@ const fetchData = async () => {
               const username = gscId ? userDetails[gscId]?.username : 'N/A';
               return (
               <TableRow key={index}>
+                <TableCell>{gscId || 'N/A'}</TableCell>
+                <TableCell>{username}</TableCell>
                 <TableCell>{item.type}</TableCell>
                 <TableCell>{item.plan_name}</TableCell>
                 <TableCell>{item.plan_id}</TableCell>
@@ -249,8 +251,7 @@ const fetchData = async () => {
                 <TableCell>
                   {item.destination_wallet_id} ({walletUnits[item.destination_wallet_id] || 'N/A'})
                 </TableCell>
-                 <TableCell>{gscId || 'N/A'}</TableCell>
-                <TableCell>{username}</TableCell>
+
                  <TableCell>
                   {item.plan_id.startsWith('GOAL') ? item.target_amount : item.source_amount}
                 </TableCell>
