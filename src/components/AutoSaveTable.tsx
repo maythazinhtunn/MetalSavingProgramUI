@@ -223,12 +223,8 @@ const fetchData = async () => {
               <TableCell>Destination Wallet</TableCell>
               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
               <TableCell> Source/Target Amount</TableCell>
-               <TableCell>Source Wallet</TableCell>
-               <TableCell>Destination Wallet</TableCell>
-                <TableCell>GSC ID</TableCell>
-                <TableCell>Username</TableCell>
-               {/* Target Amount If it's a goal, Source Amount if it's a plan */}
-               <TableCell> Source/Target Amount</TableCell> 
+              <TableCell>GSC ID</TableCell>
+               <TableCell>Username</TableCell>
               <TableCell>Frequency</TableCell>
               <TableCell>Remaining</TableCell>
               <TableCell>Total Collected</TableCell>

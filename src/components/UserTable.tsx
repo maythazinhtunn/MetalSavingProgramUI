@@ -28,6 +28,7 @@ import { Delete, Download, Edit, Search } from '@mui/icons-material';
 import { downloadZipwithPassword } from './generateStatementPDF';
 import { CustomSelect } from './forms/CustomSelect';
 import { CustomTextField } from './forms/CustomTextField';
+import PaginationControls from './pagination/PaginationControls';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -134,6 +135,9 @@ const UserTable = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const handleUserClick = async (user: User) => {
     try {
@@ -154,26 +158,32 @@ const UserTable = () => {
     setSelectedUser(null);
   };
 
+  const fetchUsers = async (currentPage: number, currentPageSize: number) => {
+    try {
+      setLoading(true);
+      const userResponse = await axiosInstance.get<{ user: User[], totalUser: number, totalPages: number }>('/api/user', {
+        params: { 
+          page: currentPage, 
+          pageSize: currentPageSize,
+          role: 'user'   // <--- Add this filter param
+        }
+      });
+  
+      const sortedUsers = userResponse.data.user.filter(user => user.role === 'user').sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));
+      setUsers(sortedUsers);
+      setTotalUsers(userResponse.data.totalUser);
+      setTotalPages(userResponse.data.totalPages);
+  
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
-
-        // const filteredUsers = userResponse.data.user.filter(user => user.role !== "admin");
-        // setTotalUsers(userResponse.data.totalUser);
-        const filteredUsers = userResponse.data.user.filter(user => user.role === 'user').sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));;
-        setTotalUsers(filteredUsers.length);
-        setUsers(filteredUsers);
-        setTotalUsers(filteredUsers.length);
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUsers();
-  }, []);
+    fetchUsers(page, pageSize);
+  }, [page, pageSize]);
 
   const [openNewUserDialog, setOpenNewUserDialog] = useState(false);
 
@@ -195,7 +205,7 @@ const UserTable = () => {
           }}
         >
           <Typography sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
-            Total GSC Users - {totalUsers}
+            {/* Total GSC Users - {totalUsers} */}
           </Typography>
           <Button
             sx={{
@@ -330,6 +340,13 @@ const UserTable = () => {
             </TableBody>
           </Table>
         </TableContainer>
+
+        <PaginationControls
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+
       </Box>
 
       <Drawer
