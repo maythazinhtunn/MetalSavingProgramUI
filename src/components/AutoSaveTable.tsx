@@ -10,6 +10,7 @@ import { Search } from "@mui/icons-material";
 import { useWalletDetails } from "../hooks/useWalletDetails";
 import { useUserDetails } from "../hooks/useUserDetails";
 import AutoSaveTransactionsTable from "./AutoSaveTransactionsTable"; 
+import { Pagination } from "@mui/material";
 
 
 const baseURL = process.env.REACT_APP_AUTOSAVE_API_BASE_URL;
@@ -24,6 +25,10 @@ const [snackbar, setSnackbar] = useState<{ open: boolean, message: string, sever
   open: false, message: '', severity: 'success'
 });
 const [openAutosaveDialog, setOpenAutosaveDialog] = useState(false);
+const [page, setPage] = useState(1);
+const [pageSize, setPageSize] = useState(10);
+const [totalPages, setTotalPages] = useState(1);
+
 const walletIds = useMemo(() =>
   data.flatMap(item => [item.source_wallet_id, item.destination_wallet_id]),
   [data]
@@ -42,37 +47,50 @@ const userDetails = useUserDetails(gscIds);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [page, pageSize]);
 
-const fetchData = async () => {
-  setLoading(true);
-  try {
-    const response = await axiosInstance.get(`${baseURL}/api/autosave/getAll`);
-    const goals = response.data.data.goals?.data || [];
-    const plans = response.data.data.plans?.data || [];
-    const normalizedGoals: AutoSaveItem[] = goals.map((item: any) => ({
-      ...item,
-      type: "goal"
-    }));
-    const normalizedPlans: AutoSaveItem[] = plans.map((item: any) => ({
-      ...item,
-      type: "plan"
-    }));
-    setData([...normalizedGoals, ...normalizedPlans]);
-  } catch (error: any) {
-    console.error("Error fetching autosave data:", error);
-    setError("Failed to fetch autosave data");
-  } finally {
-    setLoading(false);
-  }
-};
-
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await axiosInstance.get(`${baseURL}/api/autosave/getAll`, {
+        params: {
+          page,
+          pageSize
+        }
+      });
+  
+      const goals = response.data.data.goals?.data || [];
+      const plans = response.data.data.plans?.data || [];
+  
+      setTotalPages(response.data.data.plans?.totalPages || 1); // Assuming pagination applies to plans
+  
+      const normalizedGoals: AutoSaveItem[] = goals.map((item: any) => ({
+        ...item,
+        type: "goal"
+      }));
+      const normalizedPlans: AutoSaveItem[] = plans.map((item: any) => ({
+        ...item,
+        type: "plan"
+      }));
+  
+      setData([...normalizedGoals, ...normalizedPlans]);
+    } catch (error: any) {
+      console.error("Error fetching autosave data:", error);
+      setError("Failed to fetch autosave data");
+    } finally {
+      setLoading(false);
+    }
+  };
+  
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
-
-        const filteredUsers = userResponse.data.user.filter(user => user.role !== 'admin');
+        const userResponse = await axiosInstance.get<{ users: User[], totalUser: number}>('/api/user/all', {
+          params: {
+            role:"user"
+          }
+        });
+        const filteredUsers = userResponse.data.users.filter(user => user.role !== 'admin');
 
         setUsers(filteredUsers);
       } catch (error) {
@@ -265,6 +283,13 @@ const fetchData = async () => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Box display="flex" justifyContent="center" mt={2}>
+        <Pagination
+          count={totalPages}
+          page={page}
+          onChange={(event, value) => setPage(value)}
+          color="primary"
+        /></Box>
 
       <AddAutosaveDialog
         open={openAutosaveDialog}

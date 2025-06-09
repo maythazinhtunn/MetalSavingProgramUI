@@ -165,11 +165,11 @@ const UserTable = () => {
         params: { 
           page: currentPage, 
           pageSize: currentPageSize,
-          role: 'user'   // <--- Add this filter param
+          role:"user"
         }
       });
   
-      const sortedUsers = userResponse.data.user.filter(user => user.role === 'user').sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));
+      const sortedUsers = userResponse.data.user;
       setUsers(sortedUsers);
       setTotalUsers(userResponse.data.totalUser);
       setTotalPages(userResponse.data.totalPages);
@@ -205,7 +205,7 @@ const UserTable = () => {
           }}
         >
           <Typography sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
-            {/* Total GSC Users - {totalUsers} */}
+            Total GSC Users - {totalUsers}
           </Typography>
           <Button
             sx={{

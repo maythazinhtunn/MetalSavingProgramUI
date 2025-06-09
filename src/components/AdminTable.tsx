@@ -19,6 +19,7 @@ import AddAdminDialog from './AddAdminDialog';
 import { Delete, Edit, Search } from '@mui/icons-material';
 import { CustomSelect } from './forms/CustomSelect';
 import { CustomTextField } from './forms/CustomTextField';
+import PaginationControls from './pagination/PaginationControls';
 
 const getInitials = (first: string, last: string, username: string) => {
   if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
@@ -42,43 +43,48 @@ const AdminTable = () => {
   const [totalUsers, setTotalUsers] = useState(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [openNewUserDialog, setOpenNewUserDialog] = useState(false);
-  const [userRole, setUserRole] = useState<string | null>(null); // 👈 added for role-based rendering
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
-  // Fetch role from localStorage on mount
   useEffect(() => {
     const role = localStorage.getItem('userRole');
     setUserRole(role);
   }, []);
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const userResponse = await axiosInstance.get<{ user: User[], totalUser: number }>('/api/user');
-        const filteredAdmins = userResponse.data.user
-          .filter(user => user.role === 'admin' || user.role === 'superadmin')
-          .sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));
-        setTotalUsers(filteredAdmins.length);
-        setUsers(filteredAdmins);
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchAdmins = async (currentPage: number, currentPageSize: number) => {
+    try {
+      setLoading(true);
+      const response = await axiosInstance.get<{ user: User[], totalUser: number, totalPages: number }>('/api/user', {
+        params: {
+          page: currentPage,
+          pageSize: currentPageSize,
+          role: ['admin', 'superadmin']
+        }
+      });
 
-    fetchUsers();
-  }, []);
+      const filtered = response.data.user
+        .filter(user => user.role === 'admin' || user.role === 'superadmin')
+        .sort((a, b) => a.gsc_id.localeCompare(b.gsc_id));
+
+      setUsers(filtered);
+      setTotalUsers(response.data.totalUser);
+      setTotalPages(response.data.totalPages);
+    } catch (error) {
+      console.error('Error fetching admin users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAdmins(page, pageSize);
+  }, [page, pageSize]);
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: "space-between",
-          alignItems: "center",
-          pb: 2
-        }}
-      >
+      <Box display="flex" justifyContent="space-between" alignItems="center" pb={2}>
         <Typography sx={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
           Total Backoffice Admin - {totalUsers}
         </Typography>
@@ -97,10 +103,8 @@ const AdminTable = () => {
         )}
       </Box>
 
-      <Box sx={{
-        display: "flex",
-        gap: 2
-      }}>
+      {/* Filters */}
+      <Box display="flex" gap={2}>
         <CustomSelect
           name={""}
           label={"Status"}
@@ -109,34 +113,11 @@ const AdminTable = () => {
             { label: "Active", value: "active" },
             { label: "Pending", value: "pending" },
           ]}
-          onChange={function (e: import("@mui/material").SelectChangeEvent<string>): void {
-            throw new Error("Function not implemented.");
-          }}
+          onChange={() => {}}
         />
-        <CustomTextField
-          name={""}
-          label={"Name"}
-          value={""}
-          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-        <CustomTextField
-          name={""}
-          label={"Email"}
-          value={""}
-          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-        <CustomTextField
-          name={""}
-          label={"Phone"}
-          value={""}
-          onChange={function (e: React.ChangeEvent<HTMLInputElement>): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
+        <CustomTextField name={""} label={"Name"} value={""} onChange={() => {}} />
+        <CustomTextField name={""} label={"Email"} value={""} onChange={() => {}} />
+        <CustomTextField name={""} label={"Phone"} value={""} onChange={() => {}} />
         <IconButton
           sx={{
             width: 50,
@@ -144,19 +125,16 @@ const AdminTable = () => {
             backgroundColor: 'primary.main',
             color: '#fff',
             borderRadius: 2,
-            '&:hover': {
-              backgroundColor: 'primary.dark',
-            },
+            '&:hover': { backgroundColor: 'primary.dark' }
           }}
-          onClick={() => {
-            //
-          }}
+          onClick={() => { /* Add filter logic */ }}
         >
           <Search />
         </IconButton>
       </Box>
 
-      <TableContainer component={Paper}>
+      {/* Table */}
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
         <Table>
           <TableHead>
             <TableRow>
@@ -172,10 +150,7 @@ const AdminTable = () => {
             {loading ? (
               Array.from({ length: 5 }).map((_, index) => (
                 <TableRow key={index}>
-                  <TableCell>
-                    <Skeleton variant="circular" width={40} height={40} />
-                    <Skeleton width="100px" />
-                  </TableCell>
+                  <TableCell><Skeleton variant="circular" width={40} height={40} /></TableCell>
                   <TableCell><Skeleton width="200px" /></TableCell>
                   <TableCell><Skeleton width="150px" /></TableCell>
                   <TableCell><Skeleton width="100px" /></TableCell>
@@ -184,7 +159,7 @@ const AdminTable = () => {
                 </TableRow>
               ))
             ) : (
-              users.map((user) => {
+              users.map(user => {
                 const name = user.first_name && user.last_name
                   ? `${user.first_name} ${user.last_name}`
                   : user.username;
@@ -221,12 +196,20 @@ const AdminTable = () => {
         </Table>
       </TableContainer>
 
+      {/* Pagination */}
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
+
+      {/* Dialog */}
       <AddAdminDialog
         open={openNewUserDialog}
         onClose={() => setOpenNewUserDialog(false)}
         onCreate={() => {
-          console.log('Create User');
           setOpenNewUserDialog(false);
+          fetchAdmins(page, pageSize);
         }}
       />
     </Box>
