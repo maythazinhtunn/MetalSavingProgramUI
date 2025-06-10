@@ -74,21 +74,32 @@ const TransactionsTable = () => {
         toast.error(`No transactions found for Trade ID: ${rollbackTradeId}`);
         return;
       }
-
       const transactionIds = matchingTransactions.map(tx => tx.transaction_id);
       const rollbackResponse = await axiosInstance.post(
         `${baseURL}/api/autosave/revertAutoSave`,
         { transactions: transactionIds }
       );
-
+      
       const responseData = rollbackResponse?.data?.data ?? [];
-
-      const reversalExists = responseData.some((item: any) => item.status === "Reversal already exists");
-
-      if (reversalExists) {
+      
+      // Check for different statuses in response
+      const reversalExists = responseData.some((item: any)  => item.status.includes("Reversal already exists"));
+      const reversalFailed = responseData.some((item: any)  => item.status.includes("Reversal failed"));
+      const allSuccessful = responseData.every((item: any)  => 
+        !item.status.includes("Reversal already exists") && 
+        !item.status.includes("Reversal failed")
+      );
+      
+      if (reversalFailed) {
+        // Find the first failed reversal for error message
+        const failedItem = responseData.find((item: any) => item.status.includes("Reversal failed"));
+        toast.error(`Reversal failed for Trade ID ${rollbackTradeId}: ${failedItem.status.split(":")[1]?.trim()}`);
+      } else if (reversalExists) {
         toast.error(`Trade ID ${rollbackTradeId} reverse transaction already exists`);
-      } else {
+      } else if (allSuccessful) {
         toast.success("Rollback successful");
+      } else {
+        toast.success("Rollback completed with mixed results");
       }
 
       fetchTransactions(page, pageSize);
