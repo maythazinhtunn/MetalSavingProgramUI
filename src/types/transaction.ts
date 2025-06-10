@@ -19,6 +19,17 @@ export interface ApiResponse {
   transactions: Transaction[];
 }
 
+export interface TransactionFilterApiResponse {
+  success: boolean;
+  data: Transaction[];
+  pagination: {
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+  };
+}
+
 export interface Wallet {
   wallet_id: string;
   gsc_id: string;

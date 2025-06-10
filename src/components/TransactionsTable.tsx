@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, Box, IconButton, Button, Checkbox } from "@mui/material";
 import axiosInstance from "../api/axiosInstance";
-import { Transaction, ApiResponse, Wallet } from "../types/transaction";
+import { Transaction, ApiResponse, Wallet ,TransactionFilterApiResponse} from "../types/transaction";
 import PaginationControls from "../components/pagination/PaginationControls";
 import { Link } from "react-router-dom";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -56,16 +56,17 @@ const TransactionsTable = () => {
     setConfirmationDialogOpen(true);
   };
 
+  
   const handleConfirmRollback = async () => {
-    if (!rollbackTradeId) return;
-
     setIsRollbackProcessing(true);
     try {
-      const verifyResponse = await axiosInstance.get<ApiResponse>(
-        `${baseURL}/api/transactions/`
+      const verifyResponse = await axiosInstance.get<TransactionFilterApiResponse>(
+        `${baseURL}/api/transactions/filter`,
+        { params: { tradeId: rollbackTradeId } }
       );
 
-      const matchingTransactions = verifyResponse.data.transactions.filter(
+      const txData = verifyResponse?.data?.data ?? [];
+      const matchingTransactions = txData.filter(
         (tx: Transaction) => tx.trade_id === rollbackTradeId
       );
 
@@ -75,16 +76,26 @@ const TransactionsTable = () => {
       }
 
       const transactionIds = matchingTransactions.map(tx => tx.transaction_id);
-      await axiosInstance.post(
+      const rollbackResponse = await axiosInstance.post(
         `${baseURL}/api/autosave/revertAutoSave`,
         { transactions: transactionIds }
       );
 
-      toast.success("Rollback successful");
+      const responseData = rollbackResponse?.data?.data ?? [];
+
+      const reversalExists = responseData.some((item: any) => item.status === "Reversal already exists");
+
+      if (reversalExists) {
+        toast.error(`Trade ID ${rollbackTradeId} reverse transaction already exists`);
+      } else {
+        toast.success("Rollback successful");
+      }
+
       fetchTransactions(page, pageSize);
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || err.message;
       toast.error(`Rollback failed: ${errorMessage}`);
+      console.error(errorMessage);
     } finally {
       setIsRollbackProcessing(false);
       setConfirmationDialogOpen(false);
